@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HatoRadio — Multiverse Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@500;600&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&family=Inter:wght@400;600;800&family=Press+Start+2P&family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root, .theme-vintage {
+            --bg-main: #1f140e;
+            --bg-pattern: repeating-linear-gradient(45deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px), linear-gradient(145deg, #2a180b, #140a05);
+            --panel-bg: #2c1f14; --panel-hover: #3d2616; --panel-border: #5a3f2b;
+            --accent: #c0392b; --accent-hover: #e74c3c;
+            --text-main: #f5ede4; --text-muted: #b8a695; --gold: #d4a373;
+            --font-title: 'Cinzel', serif; --font-body: 'Cormorant Garamond', Georgia, serif; --font-mono: 'Courier New', monospace;
+            --card-radius: 8px; --glow: none;
+        }
+        .theme-80s {
+            --bg-main: #1a1a1a; --bg-pattern: linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a), linear-gradient(45deg, #1a1a1a 25%, #222 25%, #222 75%, #1a1a1a 75%, #1a1a1a);
+            --bg-pattern-size: 20px 20px; --panel-bg: #2d2d2d; --panel-hover: #3f3f3f; --panel-border: #ff0055;
+            --accent: #00e5ff; --accent-hover: #00b0cc; --text-main: #ffffff; --text-muted: #ffcc00; --gold: #ff0055;
+            --font-title: 'Press Start 2P', monospace; --font-body: 'Montserrat', sans-serif; --font-mono: 'Courier New', monospace;
+            --card-radius: 0px; --glow: 0 0 10px var(--panel-border), inset 0 0 5px var(--panel-border);
+        }
+        .theme-futurism {
+            --bg-main: #09090b; --bg-pattern: linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            --bg-pattern-size: 30px 30px; --panel-bg: #18181b; --panel-hover: #27272a; --panel-border: #3f3f46;
+            --accent: #d946ef; --accent-hover: #e879f9; --text-main: #e0f2fe; --text-muted: #71717a; --gold: #06b6d4;
+            --font-title: 'Orbitron', sans-serif; --font-body: 'Rajdhani', sans-serif; --font-mono: monospace;
+            --card-radius: 0px; --glow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+        .theme-space {
+            --bg-main: #050814; --bg-pattern: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%), radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.15), transparent 25%);
+            --panel-bg: rgba(17, 24, 39, 0.8); --panel-hover: rgba(31, 41, 55, 0.9); --panel-border: rgba(99, 102, 241, 0.3);
+            --accent: #6366f1; --accent-hover: #818cf8; --text-main: #f8fafc; --text-muted: #94a3b8; --gold: #fbbf24;
+            --font-title: 'Orbitron', sans-serif; --font-body: 'Inter', sans-serif; --font-mono: monospace;
+            --card-radius: 12px; --glow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+        .theme-light {
+            --bg-main: #f1f5f9; --bg-pattern: none; --panel-bg: #ffffff; --panel-hover: #f8fafc; --panel-border: #e2e8f0;
+            --accent: #3b82f6; --accent-hover: #2563eb; --text-main: #0f172a; --text-muted: #64748b; --gold: #f59e0b;
+            --font-title: 'Inter', sans-serif; --font-body: 'Inter', sans-serif; --font-mono: monospace;
+            --card-radius: 16px; --glow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .theme-steampunk {
+            --bg-main: #2b1d14; --bg-pattern: radial-gradient(circle at 20% 30%, rgba(184, 115, 51, 0.2) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(139, 69, 19, 0.3) 0%, transparent 40%);
+            --panel-bg: #3e2723; --panel-hover: #5d4037; --panel-border: #b87333;
+            --accent: #e65100; --accent-hover: #ff6d00; --text-main: #efebe9; --text-muted: #bcaaa4; --gold: #ffb300;
+            --font-title: 'Playfair Display', serif; --font-body: 'Roboto Mono', monospace; --font-mono: 'Courier New', monospace;
+            --card-radius: 4px; --glow: 0 0 8px rgba(184, 115, 51, 0.4), inset 0 0 4px rgba(184, 115, 51, 0.2);
+        }
+        .theme-neon {
+            --bg-main: #000000; --bg-pattern: none; --panel-bg: #111111; --panel-hover: #222222; --panel-border: #ff00ff;
+            --accent: #00ff00; --accent-hover: #00cc00; --text-main: #ffffff; --text-muted: #aaaaaa; --gold: #00ffff;
+            --font-title: 'Orbitron', sans-serif; --font-body: 'Rajdhani', sans-serif; --font-mono: monospace;
+            --card-radius: 4px; --glow: 0 0 15px var(--panel-border), 0 0 5px var(--accent);
+        }
+        .theme-nature {
+            --bg-main: #1b2e1b; --bg-pattern: repeating-linear-gradient(45deg, rgba(0,0,0,0.05) 0, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 4px), linear-gradient(145deg, #2d4a2d, #1b2e1b);
+            --panel-bg: #3e5a3e; --panel-hover: #4e6a4e; --panel-border: #6b8e6b;
+            --accent: #8bc34a; --accent-hover: #9ccc65; --text-main: #e8f5e9; --text-muted: #c8e6c9; --gold: #ffd54f;
+            --font-title: 'Playfair Display', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 12px; --glow: 0 0 10px rgba(139, 195, 74, 0.2);
+        }
+        .theme-monochrome {
+            --bg-main: #111111; --bg-pattern: linear-gradient(0deg, #111, #111); --panel-bg: #222222; --panel-hover: #333333; --panel-border: #555555;
+            --accent: #ffffff; --accent-hover: #cccccc; --text-main: #ffffff; --text-muted: #888888; --gold: #bbbbbb;
+            --font-title: 'Inter', sans-serif; --font-body: 'Inter', sans-serif; --font-mono: monospace;
+            --card-radius: 0px; --glow: none;
+        }
+        .theme-retrowave {
+            --bg-main: #0b0914; --bg-pattern: linear-gradient(180deg, #0b0914 0%, #1a0b2e 100%); --panel-bg: #140f26; --panel-hover: #1d1536; --panel-border: #f90c8c;
+            --accent: #00ffff; --accent-hover: #00cccc; --text-main: #ffffff; --text-muted: #b4a6cc; --gold: #ff007f;
+            --font-title: 'Orbitron', sans-serif; --font-body: 'Rajdhani', sans-serif; --font-mono: monospace;
+            --card-radius: 8px; --glow: 0 0 12px rgba(249, 12, 140, 0.5);
+        }
+        .theme-aqua {
+            --bg-main: #01293b; --bg-pattern: radial-gradient(circle at 50% 0%, #026389, #01293b); --panel-bg: rgba(2, 57, 82, 0.8); --panel-hover: rgba(4, 80, 115, 0.9); --panel-border: #04aed9;
+            --accent: #00e5ff; --accent-hover: #00b0cc; --text-main: #e0f7fa; --text-muted: #80deea; --gold: #80ffff;
+            --font-title: 'Playfair Display', serif; --font-body: 'Inter', sans-serif; --font-mono: monospace;
+            --card-radius: 20px; --glow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+        .theme-sakura {
+            --bg-main: #fff0f5; --bg-pattern: none; --panel-bg: #ffffff; --panel-hover: #ffe4e1; --panel-border: #ffb6c1;
+            --accent: #ff69b4; --accent-hover: #ff1493; --text-main: #4a2c35; --text-muted: #8b5a6b; --gold: #db7093;
+            --font-title: 'Playfair Display', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 12px; --glow: 0 4px 10px rgba(255, 105, 180, 0.2);
+        }
+        .theme-cyberpunk {
+            --bg-main: #0a0e17; --bg-pattern: linear-gradient(rgba(255, 0, 128, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            --bg-pattern-size: 25px 25px; --panel-bg: #141a24; --panel-hover: #1f2838; --panel-border: #ff0080;
+            --accent: #00ffff; --accent-hover: #00cccc; --text-main: #e0f7ff; --text-muted: #7a8ba0; --gold: #ffcc00;
+            --font-title: 'Orbitron', sans-serif; --font-body: 'Rajdhani', sans-serif; --font-mono: monospace;
+            --card-radius: 4px; --glow: 0 0 12px rgba(255, 0, 128, 0.4);
+        }
+        .theme-pastel {
+            --bg-main: #fdf6f0; --bg-pattern: none; --panel-bg: #ffffff; --panel-hover: #fef0e7; --panel-border: #e8d5c4;
+            --accent: #e88d67; --accent-hover: #d97a50; --text-main: #4a3b32; --text-muted: #9a8a7e; --gold: #c9a882;
+            --font-title: 'Playfair Display', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 16px; --glow: 0 4px 12px rgba(200, 150, 120, 0.15);
+        }
+        .theme-arcade {
+            --bg-main: #1a0b2e; --bg-pattern: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 4px);
+            --panel-bg: #2a1545; --panel-hover: #3d2060; --panel-border: #ffcc00;
+            --accent: #ff3366; --accent-hover: #ff5588; --text-main: #ffffff; --text-muted: #b8a0d0; --gold: #ffcc00;
+            --font-title: 'Press Start 2P', monospace; --font-body: 'Montserrat', sans-serif; --font-mono: monospace;
+            --card-radius: 0px; --glow: 0 0 10px rgba(255, 204, 0, 0.3);
+        }
+        .theme-terminal {
+            --bg-main: #0c0c0c; --bg-pattern: none; --panel-bg: #1a1a1a; --panel-hover: #252525; --panel-border: #00aa00;
+            --accent: #00ff00; --accent-hover: #33ff33; --text-main: #00ff00; --text-muted: #008800; --gold: #00cc00;
+            --font-title: 'Roboto Mono', monospace; --font-body: 'Roboto Mono', monospace; --font-mono: 'Roboto Mono', monospace;
+            --card-radius: 0px; --glow: 0 0 8px rgba(0, 255, 0, 0.4);
+        }
+        .theme-paper {
+            --bg-main: #f5f2eb; --bg-pattern: repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0 1px, transparent 1px 28px);
+            --panel-bg: #ffffff; --panel-hover: #faf8f4; --panel-border: #d4cdc0;
+            --accent: #5a4a3a; --accent-hover: #7a6a5a; --text-main: #3a3028; --text-muted: #8a8078; --gold: #a08060;
+            --font-title: 'Playfair Display', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 2px; --glow: none;
+        }
+        .theme-volcano {
+            --bg-main: #1a0505; --bg-pattern: radial-gradient(circle at 50% 120%, #ff4500 0%, transparent 60%);
+            --panel-bg: #2b0a0a; --panel-hover: #3d1010; --panel-border: #ff4500;
+            --accent: #ff6600; --accent-hover: #ff8833; --text-main: #ffe0d0; --text-muted: #b08070; --gold: #ffaa00;
+            --font-title: 'Cinzel', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 8px; --glow: 0 0 15px rgba(255, 69, 0, 0.4);
+        }
+        .theme-forest {
+            --bg-main: #0d1f0d; --bg-pattern: radial-gradient(circle at 30% 70%, rgba(34, 139, 34, 0.1) 0%, transparent 50%);
+            --panel-bg: #163016; --panel-hover: #1e401e; --panel-border: #2e7d32;
+            --accent: #66bb6a; --accent-hover: #81c784; --text-main: #e8f5e9; --text-muted: #a5d6a7; --gold: #aed581;
+            --font-title: 'Playfair Display', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 12px; --glow: 0 0 10px rgba(102, 187, 106, 0.2);
+        }
+        .theme-gold {
+            --bg-main: #0f0f0f; --bg-pattern: linear-gradient(135deg, rgba(212, 175, 55, 0.05), transparent);
+            --panel-bg: #1a1a1a; --panel-hover: #252525; --panel-border: #d4af37;
+            --accent: #ffd700; --accent-hover: #ffed4a; --text-main: #f5f5dc; --text-muted: #b8a870; --gold: #d4af37;
+            --font-title: 'Cinzel', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 4px; --glow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+        .theme-arctic {
+            --bg-main: #e8f0f8; --bg-pattern: none; --panel-bg: #ffffff; --panel-hover: #f0f8ff; --panel-border: #b0c4de;
+            --accent: #00bfff; --accent-hover: #33ccff; --text-main: #1a2a3a; --text-muted: #6a8aaa; --gold: #5f9ea0;
+            --font-title: 'Inter', sans-serif; --font-body: 'Inter', sans-serif; --font-mono: monospace;
+            --card-radius: 12px; --glow: 0 4px 10px rgba(0, 191, 255, 0.15);
+        }
+        .theme-desert {
+            --bg-main: #f4e4c8; --bg-pattern: none; --panel-bg: #fff8e7; --panel-hover: #fef0d0; --panel-border: #d2b48c;
+            --accent: #c97b3a; --accent-hover: #d98b4a; --text-main: #4a3520; --text-muted: #9a8050; --gold: #b8860b;
+            --font-title: 'Playfair Display', serif; --font-body: 'Cormorant Garamond', serif; --font-mono: monospace;
+            --card-radius: 8px; --glow: 0 4px 8px rgba(200, 150, 100, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { background-color: var(--bg-main, #1f140e); min-height: 100%; }
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-main);
+            background-image: var(--bg-pattern);
+            background-size: var(--bg-pattern-size, 100% 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px 20px 250px 20px;
+            font-size: 17px;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.standalone-mode { padding-bottom: 20px; }
+        body.standalone-mode .hide-in-standalone { display: none !important; }
+
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            max-width: 1400px; margin: 0 auto 30px auto; flex-wrap: wrap; gap: 20px;
+            border-bottom: 2px solid var(--panel-border); padding-bottom: 25px; position: relative;
+        }
+        header::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .logo {
+            display: flex; align-items: center; gap: 15px;
+            font-family: var(--font-title); font-size: 40px; font-weight: 800;
+            letter-spacing: 2px; text-transform: uppercase;
+            background: linear-gradient(135deg, var(--text-main) 0%, var(--gold) 50%, var(--accent) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: var(--glow); transition: 0.3s;
+        }
+        .logo svg { width: 50px; height: 50px; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3)); }
+        .logo svg circle, .logo svg path { stroke: var(--gold); }
+        .logo svg circle:last-child { fill: var(--gold); }
+
+        .header-controls { display: flex; align-items: center; gap: 15px; flex-wrap: nowrap; }
+        .search-box {
+            background: var(--panel-bg); border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius); padding: 10px 15px;
+            color: var(--text-main); font-family: var(--font-body); font-size: 16px;
+            width: 100%; max-width: 220px; outline: none;
+            box-shadow: var(--glow); transition: 0.2s;
+        }
+        .search-box:focus { border-color: var(--accent); }
+        .icon-btn {
+            background: var(--panel-bg); border: 2px solid var(--panel-border);
+            color: var(--gold); width: 44px; height: 44px; flex-shrink: 0;
+            border-radius: var(--card-radius); display: flex; align-items: center; justify-content: center;
+            font-size: 20px; cursor: pointer; transition: 0.2s; box-shadow: var(--glow);
+            position: relative;
+        }
+        .icon-btn:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.05); }
+        .close-standalone-btn { display: none !important; }
+        body.standalone-mode .close-standalone-btn {
+            display: flex !important;
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        body.standalone-mode .close-standalone-btn:hover { background: var(--accent-hover); }
+
+        .sync-dot {
+            position: absolute;
+            top: 4px; right: 4px;
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #888;
+            transition: background 0.3s;
+            box-shadow: 0 0 4px rgba(0,0,0,0.5);
+        }
+        .sync-dot.synced { background: #22c55e; }
+        .sync-dot.pending { background: #f59e0b; animation: pulse-dot 1s infinite; }
+        .sync-dot.error { background: #ef4444; }
+        @keyframes pulse-dot {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .lang-wrap { position: relative; display: flex; align-items: center; }
+        .lang-menu {
+            display: none; position: absolute; top: 110%; right: 0;
+            background: var(--panel-bg); border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius); padding: 5px; z-index: 3000;
+            box-shadow: var(--glow); min-width: 140px; flex-direction: column;
+        }
+        .lang-menu.active { display: flex; }
+        .lang-menu div {
+            padding: 8px 12px; cursor: pointer; border-radius: 4px;
+            font-family: var(--font-body); font-size: 15px; color: var(--text-main);
+            transition: 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .lang-menu div:hover { background: var(--panel-hover); color: var(--accent); }
+
+        /* ===== ВКЛАДКИ ===== */
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            max-width: 1400px;
+            margin: 0 auto 20px auto;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .tab-btn {
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            color: var(--text-muted);
+            padding: 10px 22px;
+            border-radius: var(--card-radius);
+            font-family: var(--font-title);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: var(--glow);
+            position: relative;
+        }
+        .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .theme-monochrome .tab-btn.active { color: #000; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; max-width: 1400px; margin: 0 auto; }
+        .card {
+            background: var(--panel-bg); border-radius: var(--card-radius); padding: 20px 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s; border: 2px solid var(--panel-border);
+            aspect-ratio: 1 / 1; text-align: center; position: relative;
+            box-shadow: var(--glow); backdrop-filter: blur(10px);
+        }
+        .card:hover { border-color: var(--gold); transform: translateY(-3px); }
+        .card.active { background: var(--panel-hover); border-color: var(--accent); box-shadow: 0 0 15px var(--accent); }
+        .card-icon-wrap {
+            font-size: 36px; margin-bottom: 15px; transition: 0.2s; pointer-events: none;
+            width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .card-icon-wrap img {
+            width: 52px; height: 52px; object-fit: contain;
+            border-radius: 10px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        .card-icon-wrap .emoji { font-size: 36px; line-height: 1; }
+        .card.active .card-icon-wrap { transform: scale(1.1); }
+        .name {
+            font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--text-muted);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none;
+            font-family: var(--font-body);
+        }
+        .card.active .name { color: var(--text-main); }
+        .empty-message { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px; font-size: 18px; font-style: italic; }
+
+        /* ===== СЕРДЕЧКО ===== */
+        .fav-btn {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.2s;
+            padding: 4px;
+            z-index: 10;
+            line-height: 1;
+        }
+        .card:hover .fav-btn { opacity: 1; }
+        .fav-btn.active { opacity: 1; filter: drop-shadow(0 0 5px var(--accent)); }
+        .fav-btn:active { transform: scale(0.85); }
+
+        .bottom-player {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: var(--panel-bg); border-top: 2px solid var(--panel-border);
+            padding: 15px 30px; display: flex; align-items: center; gap: 20px; z-index: 1000;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.1); backdrop-filter: blur(15px);
+            transition: transform 0.3s ease;
+            padding-bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+        }
+        .bottom-player.hidden { transform: translateY(100%); }
+        .bp-info { flex: 0 0 220px; min-width: 180px; }
+        .bp-station {
+            font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 3px; font-family: var(--font-mono);
+            display: flex; align-items: center;
+        }
+        .bp-station::before {
+            content: '●'; color: var(--accent); margin-right: 6px;
+            opacity: 0.35; display: inline-block; transition: 0.2s;
+        }
+        .bp-station.playing::before { opacity: 1; animation: pulse 1.5s ease-in-out infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+        .bp-name {
+            font-size: 20px; font-weight: 700; color: var(--text-main);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-family: var(--font-title);
+        }
+        .bp-controls { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .bp-ctrl-btn {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--panel-hover);
+            border: 2px solid var(--panel-border); color: var(--text-main); font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.2s;
+            position: relative;
+        }
+        .bp-ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .bp-ctrl-btn.sleep-active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .sleep-badge {
+            position: absolute; top: -4px; right: -4px;
+            background: var(--accent); color: #fff; font-size: 9px;
+            padding: 1px 4px; border-radius: 8px;
+            font-family: var(--font-mono); font-weight: 700; line-height: 1.2;
+            min-width: 14px; text-align: center;
+        }
+        .bp-play-btn {
+            width: 55px; height: 55px; border-radius: 50%; background: var(--accent);
+            border: 2px solid var(--gold); color: #fff; font-size: 1.2rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.2s; box-shadow: var(--glow);
+        }
+        .bp-play-btn:hover { transform: scale(1.05); background: var(--accent-hover); }
+        .theme-monochrome .bp-play-btn { color: #000; }
+        .theme-monochrome .bp-play-btn:hover { background: var(--accent-hover); color: #000; }
+        .sleep-wrap { position: relative; display: flex; align-items: center; }
+        .sleep-menu {
+            display: none; position: absolute; bottom: calc(100% + 10px); right: 0;
+            background: var(--panel-bg); border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius); padding: 5px; z-index: 3000;
+            box-shadow: var(--glow); min-width: 130px; flex-direction: column;
+        }
+        .sleep-menu.active { display: flex; }
+        .sleep-menu div {
+            padding: 8px 12px; cursor: pointer; border-radius: 4px;
+            font-family: var(--font-body); font-size: 15px; color: var(--text-main); transition: 0.2s;
+        }
+        .sleep-menu div:hover { background: var(--panel-hover); color: var(--accent); }
+        .bp-volume { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 150px; }
+        .bp-volume i { color: var(--gold); cursor: pointer; font-size: 20px; }
+        .bp-volume input[type="range"] {
+            -webkit-appearance: none; width: 100%; height: 6px;
+            background: var(--panel-border); border-radius: 3px; outline: none; cursor: pointer;
+        }
+        .bp-volume input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+            background: var(--accent); border: 2px solid #fff; box-shadow: var(--glow);
+        }
+        .bp-clock {
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 2px;
+            padding: 4px 10px;
+            border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius);
+            background: var(--bg-main);
+            white-space: nowrap;
+        }
+        #inlineAudio { display: none; }
+
+        .settings-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+            z-index: 2000; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .settings-modal.active { display: flex; opacity: 1; }
+        .settings-content {
+            background: var(--panel-bg); border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius); padding: 30px;
+            max-width: 700px; width: 90%; max-height: 85vh; overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), var(--glow);
+            position: relative;
+        }
+        .settings-content h2 {
+            font-family: var(--font-title); color: var(--gold);
+            margin-bottom: 20px; text-align: center; font-size: 22px;
+        }
+        .settings-content h3 {
+            font-family: var(--font-title); color: var(--accent);
+            margin: 20px 0 12px 0; font-size: 16px;
+            padding-bottom: 6px; border-bottom: 1px solid var(--panel-border);
+        }
+        .settings-stats-btn {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg-main);
+            border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            margin-bottom: 10px;
+            box-shadow: var(--glow);
+            text-align: left;
+        }
+        .settings-stats-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .settings-stats-btn .stats-btn-icon {
+            font-size: 22px;
+            color: var(--gold);
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .settings-stats-btn:hover .stats-btn-icon { color: var(--accent); }
+        .settings-stats-btn .arrow {
+            margin-left: auto;
+            opacity: 0.5;
+            font-size: 14px;
+            color: var(--gold);
+        }
+
+        .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+        .theme-btn {
+            background: var(--bg-main); border: 2px solid var(--panel-border);
+            color: var(--text-main); padding: 12px; border-radius: var(--card-radius);
+            cursor: pointer; font-family: var(--font-body); font-size: 14px;
+            text-align: left; display: flex; flex-direction: column; gap: 8px; transition: 0.2s;
+        }
+        .theme-btn:hover { border-color: var(--gold); }
+        .theme-btn.active { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .theme-btn .color-preview { width: 100%; height: 20px; border-radius: 4px; display: flex; overflow: hidden; border: 1px solid rgba(0,0,0,0.2); }
+        .theme-btn .color-preview span { flex: 1; height: 100%; }
+        .close-icon {
+            position: absolute; top: 15px; right: 15px;
+            background: none; border: none; color: var(--gold);
+            font-size: 24px; cursor: pointer; transition: 0.2s; z-index: 10;
+        }
+        .close-icon:hover { color: var(--accent); }
+
+        .eq-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+        .eq-preset-btn {
+            background: var(--bg-main); border: 2px solid var(--panel-border);
+            color: var(--text-main); padding: 8px 14px; border-radius: var(--card-radius);
+            cursor: pointer; font-family: var(--font-body); font-size: 13px;
+            font-weight: 600; transition: 0.2s;
+        }
+        .eq-preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .eq-preset-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .eq-sliders { display: flex; flex-direction: column; gap: 12px; }
+        .eq-slider-row {
+            display: grid; grid-template-columns: 60px 1fr 50px;
+            gap: 12px; align-items: center;
+            font-family: var(--font-mono); font-size: 13px;
+        }
+        .eq-slider-row label { color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .eq-slider-row input[type="range"] {
+            -webkit-appearance: none; width: 100%; height: 6px;
+            background: var(--panel-border); border-radius: 3px; outline: none; cursor: pointer;
+        }
+        .eq-slider-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+            background: var(--accent); border: 2px solid #fff; box-shadow: var(--glow);
+        }
+        .eq-slider-val { text-align: right; color: var(--gold); font-weight: 700; font-family: var(--font-mono); }
+
+        .stats-summary {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px; margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--bg-main); border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius); padding: 15px; text-align: center;
+        }
+        .stat-value {
+            font-family: var(--font-title); font-size: 24px; font-weight: 800;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 11px; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-top: 4px; font-family: var(--font-mono);
+        }
+        .top-stations { display: flex; flex-direction: column; gap: 6px; }
+        .top-station-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 12px; background: var(--bg-main);
+            border-radius: var(--card-radius); border: 1px solid var(--panel-border);
+        }
+        .top-station-row .rank {
+            font-family: var(--font-title); font-weight: 800;
+            color: var(--gold); min-width: 24px;
+        }
+        .top-station-row .name { flex: 1; font-size: 14px; color: var(--text-main); }
+        .top-station-row .time { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+        .achievements-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .achievement {
+            background: var(--bg-main); border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius); padding: 12px; text-align: center;
+            transition: 0.2s;
+        }
+        .achievement.unlocked { border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .achievement.locked { opacity: 0.4; }
+        .achievement .ach-icon { font-size: 28px; margin-bottom: 6px; }
+        .achievement .ach-name { font-size: 12px; font-weight: 600; color: var(--text-main); line-height: 1.3; }
+        .achievement .ach-desc { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+        #toastContainer {
+            position: fixed;
+            bottom: calc(105px + env(safe-area-inset-bottom, 0px));
+            right: 20px;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+            max-width: calc(100% - 40px);
+        }
+        .toast {
+            background: var(--panel-bg); border: 2px solid var(--accent);
+            color: var(--text-main); padding: 12px 18px;
+            border-radius: var(--card-radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4), var(--glow);
+            font-family: var(--font-body); font-size: 14px; font-weight: 600;
+            transform: translateX(120%); opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            max-width: 320px;
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
+
+        .lb-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-main);
+            border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius);
+            transition: 0.2s;
+        }
+        .lb-row.is-me {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            background: var(--panel-hover);
+        }
+        .lb-row .lb-rank {
+            font-weight: 800; color: var(--gold);
+            min-width: 50px;
+            font-family: var(--font-title);
+            font-size: 15px;
+        }
+        .lb-row .lb-name {
+            flex: 1; font-weight: 600; color: var(--text-main);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .lb-row .lb-time {
+            font-family: var(--font-mono); font-size: 13px;
+            color: var(--text-muted); white-space: nowrap;
+        }
+        .lb-row .lb-ach {
+            font-family: var(--font-mono); font-size: 13px;
+            color: var(--accent); white-space: nowrap;
+        }
+        .lb-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 14px;
+            background: var(--accent); color: #fff;
+            flex-shrink: 0;
+        }
+        .nickname-bar {
+            display: flex; gap: 8px; align-items: stretch;
+            margin-bottom: 18px;
+        }
+        .nickname-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--bg-main);
+            border: 2px solid var(--panel-border);
+            border-radius: var(--card-radius);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 14px;
+            outline: none;
+        }
+        .nickname-bar input:focus { border-color: var(--accent); }
+        .nickname-bar button {
+            padding: 10px 18px;
+            background: var(--accent);
+            border: 2px solid var(--gold);
+            color: #fff;
+            border-radius: var(--card-radius);
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-weight: 600;
+            box-shadow: var(--glow);
+            white-space: nowrap;
+        }
+        .nickname-bar button:hover { background: var(--accent-hover); }
+        .lb-my-stats {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 8px;
+            margin-bottom: 12px;
+            border: 1px dashed var(--panel-border);
+            border-radius: var(--card-radius);
+            font-family: var(--font-mono);
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 15px 15px 230px 15px; font-size: 15px; }
+            header { flex-direction: column; align-items: stretch; gap: 12px; padding-bottom: 15px; margin-bottom: 15px; }
+            .logo { justify-content: center; font-size: 26px; gap: 10px; }
+            .logo svg { width: 32px; height: 32px; }
+            .header-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+            .search-box { flex: 1 1 100%; max-width: 100%; padding: 10px 15px; font-size: 14px; height: 42px; }
+            .lang-wrap { flex: 0 0 auto; }
+            #settingsBtn, #statsBtn, #shareBtn, #fullscreenBtn, #leaderboardBtn { flex: 1; height: 42px; }
+            .icon-btn { width: 42px; height: 42px; font-size: 18px; }
+            .nav-tabs { gap: 8px; margin-bottom: 15px; }
+            .tab-btn { flex: 1; padding: 8px 12px; font-size: 13px; text-align: center; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 10px; }
+            .card { padding: 15px 8px; border-radius: 8px; }
+            .card-icon-wrap { width: 42px; height: 42px; margin-bottom: 10px; }
+            .card-icon-wrap img { width: 42px; height: 42px; }
+            .card-icon-wrap .emoji { font-size: 30px; }
+            .name { font-size: 13px; }
+            .fav-btn { font-size: 16px; top: 6px; left: 6px; }
+            .bottom-player { flex-wrap: wrap; padding: 12px 15px 20px 15px; gap: 10px; justify-content: center; }
+            .bp-info { flex: 1 1 100%; text-align: center; }
+            .bp-station { font-size: 10px; justify-content: center; }
+            .bp-name { font-size: 16px; }
+            .bp-controls { flex: 0 0 auto; gap: 8px; }
+            .bp-ctrl-btn { width: 34px; height: 34px; font-size: 0.85rem; }
+            .bp-play-btn { width: 48px; height: 48px; font-size: 1.05rem; }
+            .bp-volume { flex: 1; min-width: 80px; max-width: 140px; }
+            .bp-volume i { font-size: 18px; }
+            .bp-clock { display: none; }
+            .stats-summary { grid-template-columns: repeat(2, 1fr); }
+            .achievements-grid { grid-template-columns: repeat(2, 1fr); }
+            #toastContainer { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); right: 15px; left: 15px; max-width: none; }
+            .toast { max-width: 100%; }
+        }
+        @media (orientation: landscape) and (max-height: 500px) {
+            body { padding: 10px 15px 100px 15px; }
+            header { margin-bottom: 10px; padding-bottom: 10px; flex-direction: row; align-items: center; }
+            .logo { font-size: 22px; }
+            .logo svg { width: 28px; height: 28px; }
+            .header-controls { flex: 1; justify-content: flex-end; flex-wrap: nowrap; }
+            .search-box { flex: 1; max-width: 200px; height: 36px; }
+            .icon-btn { height: 36px; }
+            .nav-tabs { margin-bottom: 10px; }
+            .tab-btn { padding: 6px 15px; font-size: 13px; flex: 0 0 auto; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 8px; }
+            .card { padding: 10px 5px; }
+            .card-icon-wrap { width: 36px; height: 36px; margin-bottom: 6px; }
+            .card-icon-wrap img { width: 36px; height: 36px; }
+            .card-icon-wrap .emoji { font-size: 24px; }
+            .name { font-size: 11px; }
+            .bottom-player { flex-wrap: nowrap; padding: 8px 15px; gap: 15px; justify-content: space-between; }
+            .bp-info { flex: 1; min-width: 100px; text-align: left; }
+            .bp-station { font-size: 9px; justify-content: flex-start; }
+            .bp-name { font-size: 14px; }
+            .bp-ctrl-btn { width: 32px; height: 32px; font-size: 0.8rem; }
+            .bp-play-btn { width: 40px; height: 40px; font-size: 1rem; }
+            .bp-volume { flex: 0 0 120px; min-width: 100px; }
+            .bp-clock { font-size: 12px; padding: 2px 6px; }
+            #toastContainer { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); right: 10px; left: auto; max-width: 280px; }
+        }
+    </style>
+</head>
+
+<body class="theme-vintage">
+
+<header>
+    <div class="logo hide-in-standalone">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="45" fill="none" stroke-width="4"/>
+            <circle cx="50" cy="50" r="35" fill="none" stroke-width="2" stroke-dasharray="5 5"/>
+            <path d="M 20 50 Q 35 20, 50 50 T 80 50" fill="none" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="8"/>
+        </svg>
+        HATORADIO
+    </div>
+    <div class="header-controls">
+        <input type="text" id="searchInput" class="search-box hide-in-standalone" placeholder="Поиск...">
+        <div class="lang-wrap">
+            <button class="icon-btn" id="langBtn" title="Сменить язык / Change language">🇷🇺</button>
+            <div class="lang-menu" id="langMenu">
+                <div onclick="setLang('ru', event)">🇷🇺 Русский</div>
+                <div onclick="setLang('en', event)">🇬🇧 English</div>
+                <div onclick="setLang('hy', event)">🇦🇲 Հայերեն</div>
+            </div>
+        </div>
+        <button class="icon-btn" id="shareBtn" title="Поделиться"><i class="fas fa-share-alt"></i></button>
+        <button class="icon-btn" id="leaderboardBtn" title="Рейтинг"><i class="fas fa-trophy"></i><span class="sync-dot" id="syncDot"></span></button>
+        <button class="icon-btn" id="statsBtn" title="Статистика и достижения"><i class="fas fa-chart-bar"></i></button>
+        <button class="icon-btn" id="settingsBtn" title="Настройки"><i class="fas fa-sliders-h"></i></button>
+        <button class="icon-btn hide-in-standalone" id="fullscreenBtn" title="На весь экран"><i class="fas fa-expand"></i></button>
+        <button class="icon-btn close-standalone-btn" onclick="window.close()" title="Закрыть"><i class="fas fa-times"></i></button>
+    </div>
+</header>
+
+<div class="nav-tabs hide-in-standalone">
+    <button id="tab-all" class="tab-btn active" onclick="switchTab('all')">Все станции</button>
+    <button id="tab-fav" class="tab-btn" onclick="switchTab('favorites')">Избранное</button>
+</div>
+
+<div class="grid" id="stationsGrid"></div>
+
+<div class="bottom-player hidden" id="bottomPlayer">
+    <div class="bp-info">
+        <div class="bp-station" id="bpStationLabel">Сейчас играет</div>
+        <div class="bp-name" id="bpStationName">—</div>
+    </div>
+    <div class="bp-controls">
+        <button class="bp-ctrl-btn" id="bpPrevBtn" title="Предыдущая"><i class="fas fa-step-backward"></i></button>
+        <button class="bp-play-btn" id="bpPlayBtn"><i class="fas fa-play"></i></button>
+        <button class="bp-ctrl-btn" id="bpNextBtn" title="Следующая"><i class="fas fa-step-forward"></i></button>
+        <div class="sleep-wrap">
+            <button class="bp-ctrl-btn" id="sleepBtn" title="Таймер сна"><i class="fas fa-moon"></i></button>
+            <div class="sleep-menu" id="sleepMenu"></div>
+        </div>
+    </div>
+    <div class="bp-volume">
+        <i class="fas fa-volume-down" id="bpMute"></i>
+        <input type="range" id="bpVolumeSlider" min="0" max="100" value="15">
+    </div>
+    <div class="bp-clock" id="liveClock">--:--</div>
+    <audio id="inlineAudio" preload="none" crossorigin="anonymous"></audio>
+</div>
+
+<div class="settings-modal" id="settingsModal">
+    <div class="settings-content">
+        <button class="close-icon" onclick="closeSettings()"><i class="fas fa-times"></i></button>
+        <h2 id="settingsTitle"><i class="fas fa-magic"></i> Настройки</h2>
+        <button class="settings-stats-btn" onclick="openStatsFromSettings()">
+            <i class="fas fa-chart-bar stats-btn-icon"></i>
+            <span data-i18n="statsTitle">Статистика и достижения</span>
+            <i class="fas fa-chevron-right arrow"></i>
+        </button>
+        <h3 data-section="themes">Стиль</h3>
+        <div class="theme-grid" id="themeGrid"></div>
+        <h3>Эквалайзер</h3>
+        <div class="eq-presets" id="eqPresets">
+            <button class="eq-preset-btn active" data-preset="flat">Flat</button>
+            <button class="eq-preset-btn" data-preset="bass">Bass Boost</button>
+            <button class="eq-preset-btn" data-preset="vocal">Vocal</button>
+            <button class="eq-preset-btn" data-preset="rock">Rock</button>
+            <button class="eq-preset-btn" data-preset="club">Club</button>
+            <button class="eq-preset-btn" data-preset="pop">Pop</button>
+        </div>
+        <div class="eq-sliders">
+            <div class="eq-slider-row"><label>Low</label><input type="range" id="eqLow" min="-12" max="12" step="1" value="0"><span class="eq-slider-val" id="eqLowVal">0 dB</span></div>
+            <div class="eq-slider-row"><label>Mid</label><input type="range" id="eqMid" min="-12" max="12" step="1" value="0"><span class="eq-slider-val" id="eqMidVal">0 dB</span></div>
+            <div class="eq-slider-row"><label>High</label><input type="range" id="eqHigh" min="-12" max="12" step="1" value="0"><span class="eq-slider-val" id="eqHighVal">0 dB</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="settings-modal" id="statsModal">
+    <div class="settings-content">
+        <button class="close-icon" onclick="closeStats()"><i class="fas fa-times"></i></button>
+        <h2><i class="fas fa-chart-bar"></i> Статистика</h2>
+        <div id="statsContent"></div>
+    </div>
+</div>
+
+<div class="settings-modal" id="shareModal">
+    <div class="settings-content" style="max-width: 480px;">
+        <button class="close-icon" onclick="closeShareModal()"><i class="fas fa-times"></i></button>
+        <h2><i class="fas fa-share-alt"></i> Поделиться</h2>
+        <p style="text-align:center; color:var(--text-muted); margin-bottom:16px; font-size:14px;">
+            Отправь ссылку друзьям — пусть тоже слушают:
+        </p>
+        <input type="text" id="shareUrlInput" readonly
+            style="width:100%; padding:12px 15px; background:var(--bg-main); border:2px solid var(--panel-border); border-radius:var(--card-radius); color:var(--text-main); font-family:var(--font-mono); font-size:13px; outline:none; margin-bottom:14px; box-sizing:border-box;">
+        <button id="shareCopyBtn"
+            style="width:100%; padding:14px; background:var(--accent); border:2px solid var(--gold); color:#fff; font-family:var(--font-body); font-size:15px; font-weight:600; cursor:pointer; border-radius:var(--card-radius); box-shadow:var(--glow); transition:0.2s;">
+            <i class="fas fa-copy"></i> Скопировать ссылку
+        </button>
+    </div>
+</div>
+
+<div class="settings-modal" id="leaderboardModal">
+    <div class="settings-content" style="max-width: 620px;">
+        <button class="close-icon" onclick="closeLeaderboard()"><i class="fas fa-times"></i></button>
+        <h2><i class="fas fa-trophy"></i> Рейтинг слушателей</h2>
+        <div class="lb-my-stats" id="myStatsLabel">Загрузка...</div>
+        <div class="nickname-bar">
+            <input type="text" id="nicknameInput" maxlength="20" placeholder="Твой никнейм для таблицы">
+            <button id="saveNicknameBtn" title="Сохранить никнейм"><i class="fas fa-check"></i> ОК</button>
+        </div>
+        <div id="leaderboardContent">
+            <p style="text-align:center; color:var(--text-muted); padding:20px;">Загрузка...</p>
+        </div>
+    </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<!-- ==================== FIREBASE SDK ==================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getDatabase, ref, set, onValue, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDeAWlU2Xg3ktgUoUIFHBdjPwJHMb1QfXQ",
+    authDomain: "hato-radio-leaderboard.firebaseapp.com",
+    databaseURL: "https://hato-radio-leaderboard-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "hato-radio-leaderboard",
+    storageBucket: "hato-radio-leaderboard.firebasestorage.app",
+    messagingSenderId: "228158215755",
+    appId: "1:228158215755:web:c6c4e6ed472aec38f29fce",
+    measurementId: "G-ML79PW83NN"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  window.firebaseAuth = auth;
+  window.firebaseDb = db;
+  window.firebaseRef = ref;
+  window.firebaseSet = set;
+  window.firebaseOnValue = onValue;
+  window.firebaseQuery = query;
+  window.firebaseOrderByChild = orderByChild;
+  window.firebaseLimitToLast = limitToLast;
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      console.log('✅ Firebase: вошли. UID:', user.uid);
+      window.firebaseReady = true;
+      window.dispatchEvent(new CustomEvent('firebase-ready'));
+    } else {
+      signInAnonymously(auth)
+        .then((cred) => {
+          console.log('✅ Firebase: анонимный вход. UID:', cred.user.uid);
+          window.firebaseReady = true;
+          window.dispatchEvent(new CustomEvent('firebase-ready'));
+        })
+        .catch((error) => {
+          console.error('❌ Firebase Auth:', error.code, error.message);
+        });
+    }
+  });
+</script>
+
+<script>
+// ==================== КОНСТАНТЫ ====================
+const LOGO_URL_TEMPLATE = 'https://cdn.radiorecord.ru/stations/{slug}/256.png';
+const NON_RR_SLUGS = ['novoe_radio','dfm','europa_plus','retro_fm','radio_dacha','radio_shanson','russkoe_radio'];
+const SHARE_URL = 'https://sites.google.com/view/kamal-r/радио';
+
+const THEME_DEFS = [
+    { id: 'theme-vintage', key: 'vintage', colors: ['#1f140e','#d4a373','#c0392b'] },
+    { id: 'theme-80s', key: '80s', colors: ['#1a1a1a','#ff0055','#00e5ff'] },
+    { id: 'theme-futurism', key: 'futurism', colors: ['#09090b','#06b6d4','#d946ef'] },
+    { id: 'theme-space', key: 'space', colors: ['#050814','#6366f1','#fbbf24'] },
+    { id: 'theme-light', key: 'light', colors: ['#f1f5f9','#3b82f6','#ef4444'] },
+    { id: 'theme-steampunk', key: 'steampunk', colors: ['#2b1d14','#b87333','#e65100'] },
+    { id: 'theme-neon', key: 'neon', colors: ['#000000','#ff00ff','#00ff00'] },
+    { id: 'theme-nature', key: 'nature', colors: ['#1b2e1b','#8bc34a','#ffd54f'] },
+    { id: 'theme-monochrome', key: 'monochrome', colors: ['#111111','#ffffff','#888888'] },
+    { id: 'theme-retrowave', key: 'retrowave', colors: ['#0b0914','#f90c8c','#00ffff'] },
+    { id: 'theme-aqua', key: 'aqua', colors: ['#01293b','#04aed9','#00e5ff'] },
+    { id: 'theme-sakura', key: 'sakura', colors: ['#fff0f5','#ff69b4','#db7093'] },
+    { id: 'theme-cyberpunk', key: 'cyberpunk', colors: ['#0a0e17','#ff0080','#00ffff'] },
+    { id: 'theme-pastel', key: 'pastel', colors: ['#fdf6f0','#e88d67','#c9a882'] },
+    { id: 'theme-arcade', key: 'arcade', colors: ['#1a0b2e','#ff3366','#ffcc00'] },
+    { id: 'theme-terminal', key: 'terminal', colors: ['#0c0c0c','#00ff00','#00aa00'] },
+    { id: 'theme-paper', key: 'paper', colors: ['#f5f2eb','#5a4a3a','#a08060'] },
+    { id: 'theme-volcano', key: 'volcano', colors: ['#1a0505','#ff4500','#ffaa00'] },
+    { id: 'theme-forest', key: 'forest', colors: ['#0d1f0d','#66bb6a','#aed581'] },
+    { id: 'theme-gold', key: 'gold', colors: ['#0f0f0f','#d4af37','#ffd700'] },
+    { id: 'theme-arctic', key: 'arctic', colors: ['#e8f0f8','#00bfff','#5f9ea0'] },
+    { id: 'theme-desert', key: 'desert', colors: ['#f4e4c8','#c97b3a','#b8860b'] }
+];
+
+const I18N = {
+    ru: {
+        search: "Поиск...", playing: "Сейчас играет",
+        noRes: "Станции не найдены.",
+        allStations: "Все станции", favorites: "Избранное", noFav: "У вас пока нет избранных станций. Нажмите 🤍 на карточке, чтобы добавить.",
+        settingsTitle: "<i class=\"fas fa-magic\"></i> Настройки",
+        statsTitle: "Статистика и достижения",
+        share: "Поделиться", shareCopied: "Ссылка скопирована",
+        shareModalTitle: "Поделиться",
+        shareModalHint: "Отправь ссылку друзьям — пусть тоже слушают:",
+        shareCopyBtn: "Скопировать ссылку", shareCopiedBtn: "Скопировано!",
+        shareManual: "Выделите и скопируйте вручную",
+        sleep: "Таймер сна", off: "Выкл", min: "мин",
+        leaderboard: "Рейтинг",
+        themes: {
+            vintage: ["Винтаж", "Дерево и латунь"], '80s': ["80-е (Бумбокс)", "Неон и кассеты"],
+            futurism: ["Футуризм", "Киберпанк"], space: ["Космос", "Sci-Fi и звезды"],
+            light: ["Минимализм", "Светлый и чистый"], steampunk: ["Стимпанк", "Латунь и пар"],
+            neon: ["Неон", "Яркие контуры"], nature: ["Природа", "Зелень и мягкость"],
+            monochrome: ["Монохром", "Черно-белый"], retrowave: ["Ретро-волна", "Синтвейв 80-х"],
+            aqua: ["Аква", "Глубина океана"], sakura: ["Сакура", "Нежность и легкость"],
+            cyberpunk: ["Киберпанк", "Неон и сетка"], pastel: ["Пастель", "Мягкие тона"],
+            arcade: ["Аркада", "Пиксели и монеты"], terminal: ["Терминал", "Зелёный на чёрном"],
+            paper: ["Бумага", "Книга и чернила"], volcano: ["Вулкан", "Лава и пепел"],
+            forest: ["Лес", "Мох и хвоя"], gold: ["Золото", "Роскошь и блеск"],
+            arctic: ["Арктика", "Снег и лёд"], desert: ["Пустыня", "Песок и солнце"]
+        },
+        stats: {
+            totalTime: "Всего прослушано", totalPlays: "Запусков",
+            uniqueStations: "Уникальных станций", unlockedCount: "Достижений",
+            topTitle: "Топ станций", achTitle: "Достижения",
+            noTop: "Пока пусто — начни слушать!",
+            achievements: {
+                first_play: ["Первое включение", "Запустить первую станцию"],
+                ten_stations: ["Меломан", "10 разных станций"],
+                fifty_stations: ["Коллекционер", "50 разных станций"],
+                hour_listen: ["Радиолюбитель", "1 час прослушивания"],
+                ten_hours: ["Марафонец", "10 часов прослушивания"],
+                night: ["Ночной радист", "Слушать между 0:00 и 5:00"],
+                early_bird: ["Ранняя птица", "Слушать между 5:00 и 8:00"],
+                stylish: ["Стилист", "5 разных тем"],
+                polyglot: ["Полиглот", "Все 3 языка"],
+                sound_engineer: ["Звукоинженер", "Настроить эквалайзер"],
+                shared: ["Поделиться", "Скопировать ссылку на сайт"],
+                sleep_master: ["Снотворец", "Использовать таймер сна"],
+                station_hopper: ["Непоседа", "20 переключений за сессию"],
+                eq_gourmet: ["Гурман звука", "3 разных пресета эквалайзера"],
+                theme_collector: ["Коллекционер тем", "10 разных тем"],
+                generous: ["Щедрый", "Поделиться 3 раза"],
+                night_marathon: ["Ночной марафон", "3 часа ночью"],
+                dawn_listener: ["Рассветный слушатель", "Слушать на рассвете"],
+                search_master: ["Мастер поиска", "Найти станцию через поиск"],
+                long_session: ["Долгая сессия", "Слушать 2 часа подряд"],
+                all_eq: ["Все пресеты", "Попробовать все 6 пресетов"],
+                first_theme: ["Первый стиль", "Сменить тему"],
+                first_favorite: ["Первый фаворит", "Добавить станцию в избранное"],
+                favorites_10: ["Коллекционер избранного", "10 станций в избранном"],
+                favorites_25: ["Гурман радио", "25 станций в избранном"],
+                twenty_hours: ["Двадцатичасовой", "20 часов прослушивания"],
+                fifty_hours: ["Пятидесятичасовой", "50 часов прослушивания"],
+                hundred_hours: ["Сотка", "100 часов прослушивания"],
+                all_stations: ["Вселенная", "Прослушать все станции"],
+                days_7: ["Неделя с радио", "Слушать 7 разных дней"],
+                days_30: ["Месяц с радио", "Слушать 30 разных дней"],
+                long_haul: ["Дальний рейс", "5 часов в одной сессии"],
+                marathon_ultra: ["Ультрамарафон", "8 часов в одной сессии"],
+                sleep_legend: ["Легенда сна", "10 раз таймер сна"],
+                share_legend: ["Народный любимец", "Поделиться 10 раз"],
+                night_legend: ["Ночная легенда", "10 часов ночью"],
+                theme_master: ["Мастер стиля", "Использовать все 22 темы"],
+                achievement_hunter: ["Охотник", "15 достижений"],
+                achievement_master: ["Мастер достижений", "30 достижений"],
+                completionist: ["Легенда HatoRadio", "Открыть всё остальное"]
+            }
+        }
+    },
+    en: {
+        search: "Search...", playing: "Now Playing",
+        noRes: "Stations not found.",
+        allStations: "All stations", favorites: "Favorites", noFav: "No favorite stations yet. Tap 🤍 on a card to add.",
+        settingsTitle: "<i class=\"fas fa-magic\"></i> Settings",
+        statsTitle: "Statistics & Achievements",
+        share: "Share", shareCopied: "Link copied",
+        shareModalTitle: "Share",
+        shareModalHint: "Send the link to friends — let them listen too:",
+        shareCopyBtn: "Copy link", shareCopiedBtn: "Copied!",
+        shareManual: "Select and copy manually",
+        sleep: "Sleep timer", off: "Off", min: "min",
+        leaderboard: "Leaderboard",
+        themes: {
+            vintage: ["Vintage", "Wood & Brass"], '80s': ["80s (Boombox)", "Neon & Cassettes"],
+            futurism: ["Futurism", "Cyberpunk"], space: ["Space", "Sci-Fi & Stars"],
+            light: ["Minimalism", "Light & Clean"], steampunk: ["Steampunk", "Brass & Steam"],
+            neon: ["Neon", "Bright Outlines"], nature: ["Nature", "Green & Soft"],
+            monochrome: ["Monochrome", "Black & White"], retrowave: ["Retrowave", "80s Synthwave"],
+            aqua: ["Aqua", "Ocean Depth"], sakura: ["Sakura", "Soft & Gentle"],
+            cyberpunk: ["Cyberpunk", "Neon & Grid"], pastel: ["Pastel", "Soft Tones"],
+            arcade: ["Arcade", "Pixels & Coins"], terminal: ["Terminal", "Green on Black"],
+            paper: ["Paper", "Book & Ink"], volcano: ["Volcano", "Lava & Ash"],
+            forest: ["Forest", "Moss & Pine"], gold: ["Gold", "Luxury & Shine"],
+            arctic: ["Arctic", "Snow & Ice"], desert: ["Desert", "Sand & Sun"]
+        },
+        stats: {
+            totalTime: "Total listened", totalPlays: "Plays",
+            uniqueStations: "Unique stations", unlockedCount: "Achievements",
+            topTitle: "Top stations", achTitle: "Achievements",
+            noTop: "Nothing yet — start listening!",
+            achievements: {
+                first_play: ["First Play", "Play your first station"],
+                ten_stations: ["Music Lover", "10 different stations"],
+                fifty_stations: ["Collector", "50 different stations"],
+                hour_listen: ["Radio Fan", "1 hour of listening"],
+                ten_hours: ["Marathoner", "10 hours of listening"],
+                night: ["Night Owl", "Listen between 0:00 and 5:00"],
+                early_bird: ["Early Bird", "Listen between 5:00 and 8:00"],
+                stylish: ["Stylist", "5 different themes"],
+                polyglot: ["Polyglot", "All 3 languages"],
+                sound_engineer: ["Sound Engineer", "Tune the equalizer"],
+                shared: ["Shared", "Copy the site link"],
+                sleep_master: ["Sleep Master", "Use the sleep timer"],
+                station_hopper: ["Station Hopper", "20 switches in one session"],
+                eq_gourmet: ["Sound Gourmet", "3 different EQ presets"],
+                theme_collector: ["Theme Collector", "10 different themes"],
+                generous: ["Generous", "Share 3 times"],
+                night_marathon: ["Night Marathon", "3 hours at night"],
+                dawn_listener: ["Dawn Listener", "Listen at dawn"],
+                search_master: ["Search Master", "Find a station via search"],
+                long_session: ["Long Session", "Listen 2 hours straight"],
+                all_eq: ["All Presets", "Try all 6 presets"],
+                first_theme: ["First Style", "Change the theme"],
+                first_favorite: ["First Favorite", "Add a station to favorites"],
+                favorites_10: ["Favorites Collector", "10 stations in favorites"],
+                favorites_25: ["Radio Gourmet", "25 stations in favorites"],
+                twenty_hours: ["Twenty Hours", "20 hours of listening"],
+                fifty_hours: ["Fifty Hours", "50 hours of listening"],
+                hundred_hours: ["Centurion", "100 hours of listening"],
+                all_stations: ["Universe", "Play all stations"],
+                days_7: ["Week of Radio", "Listen 7 different days"],
+                days_30: ["Month of Radio", "Listen 30 different days"],
+                long_haul: ["Long Haul", "5 hours in one session"],
+                marathon_ultra: ["Ultra Marathon", "8 hours in one session"],
+                sleep_legend: ["Sleep Legend", "Use sleep timer 10 times"],
+                share_legend: ["Crowd Favorite", "Share 10 times"],
+                night_legend: ["Night Legend", "10 hours at night"],
+                theme_master: ["Style Master", "Use all 22 themes"],
+                achievement_hunter: ["Achievement Hunter", "15 achievements"],
+                achievement_master: ["Achievement Master", "30 achievements"],
+                completionist: ["HatoRadio Legend", "Unlock everything else"]
+            }
+        }
+    },
+    hy: {
+        search: "Փնտրել...", playing: "Այժմ հնչում է",
+        noRes: "Ռադիոկայաններ չեն գտնվել:",
+        allStations: "Բոլոր կայանները", favorites: "Ընտրյալներ", noFav: "Դեռ ընտրյալ կայաններ չունեք: Սեղմեք 🤍 քարտի վրա՝ ավելացնելու համար:",
+        settingsTitle: "<i class=\"fas fa-magic\"></i> Կարգավորումներ",
+        statsTitle: "Վիճակագրություն և ձեռքբերումներ",
+        share: "Կիսվել", shareCopied: "Հղումը պատճենված է",
+        shareModalTitle: "Կիսվել",
+        shareModalHint: "Ուղարկիր հղումը ընկերներին — թող նրանք նույնպես լսեն:",
+        shareCopyBtn: "Պատճենել հղումը", shareCopiedBtn: "Պատճենված է!",
+        shareManual: "Ընտրիր և պատճենիր ձեռքով",
+        sleep: "Քնի ժամաչափ", off: "Անջատել", min: "րոպե",
+        leaderboard: "Վարկանիշ",
+        themes: {
+            vintage: ["Վինտաժ", "Փայտ և արույր"], '80s': ["80-ականներ", "Նեոն և ձայներիզներ"],
+            futurism: ["Ֆուտուրիզմ", "Կիբերպանկ"], space: ["Տիեզերք", "Sci-Fi և աստղեր"],
+            light: ["Մինիմալիզմ", "Լուսավոր և մաքուր"], steampunk: ["Սթիմփանկ", "Արույր և գոլորշի"],
+            neon: ["Նեոն", "Պայծառ ուրվագծեր"], nature: ["Բնություն", "Կանաչ և մեղմ"],
+            monochrome: ["Մոնոխրոմ", "Սև և սպիտակ"], retrowave: ["Ռետրո-ալիք", "80-ականների սինթվեյվ"],
+            aqua: ["Ակվա", "Օվկիանոսի խորքը"], sakura: ["Սակուրա", "Նրբություն և թեթևություն"],
+            cyberpunk: ["Կիբերպանկ", "Նեոն և ցանց"], pastel: ["Պաստել", "Փափուկ երանգներ"],
+            arcade: ["Արկադա", "Պիքսելներ և մետաղադրամներ"], terminal: ["Տերմինալ", "Կանաչ սևի վրա"],
+            paper: ["Թուղթ", "Գիրք և թանաք"], volcano: ["Հրաբուխ", "Լավա և մոխիր"],
+            forest: ["Անտառ", "Մամուռ և սոճի"], gold: ["Ոսկի", "Շքեղություն և փայլ"],
+            arctic: ["Արկտիկա", "Ձյուն և սառույց"], desert: ["Անապատ", "Ավազ և արև"]
+        },
+        stats: {
+            totalTime: "Ընդհանուր լսված", totalPlays: "Միացումներ",
+            uniqueStations: "Եզակի կայաններ", unlockedCount: "Ձեռքբերումներ",
+            topTitle: "Լավագույն կայաններ", achTitle: "Ձեռքբերումներ",
+            noTop: "Դեռ դատարկ է — սկսիր լսել:",
+            achievements: {
+                first_play: ["Առաջին միացումը", "Միացնել առաջին կայանը"],
+                ten_stations: ["Երաժշտասեր", "10 տարբեր կայաններ"],
+                fifty_stations: ["Հավաքորդ", "50 տարբեր կայաններ"],
+                hour_listen: ["Ռադիոսեր", "1 ժամ լսել"],
+                ten_hours: ["Մարաթոնիստ", "10 ժամ լսել"],
+                night: ["Գիշերային ռադիստ", "Լսել 0:00-5:00"],
+                early_bird: ["Վաղ թռչուն", "Լսել 5:00-8:00"],
+                stylish: ["Ոճաբան", "5 տարբեր թեմաներ"],
+                polyglot: ["Պոլիգլոտ", "Բոլոր 3 լեզուները"],
+                sound_engineer: ["Ձայնային ինժեներ", "Կարգավորել էկվալայզերը"],
+                shared: ["Կիսվել", "Պատճենել կայքի հղումը"],
+                sleep_master: ["Քնի վարպետ", "Օգտագործել քնի ժամաչափը"],
+                station_hopper: ["Անհանգիստ", "20 փոխարկում մեկ սեսիայում"],
+                eq_gourmet: ["Համի գիտակ", "3 տարբեր EQ նախադրյալներ"],
+                theme_collector: ["Թեմաների հավաքորդ", "10 տարբեր թեմաներ"],
+                generous: ["Առատաձեռն", "Կիսվել 3 անգամ"],
+                night_marathon: ["Գիշերային մարաթոն", "3 ժամ գիշերը"],
+                dawn_listener: ["Լուսաբացի լսող", "Լսել լուսաբացին"],
+                search_master: ["Որոնման վարպետ", "Գտնել կայան որոնմամբ"],
+                long_session: ["Երկար սեսիա", "Լսել 2 ժամ անընդմեջ"],
+                all_eq: ["Բոլոր նախադրյալները", "Փորձել բոլոր 6 նախադրյալները"],
+                first_theme: ["Առաջին ոճը", "Փոխել թեման"],
+                first_favorite: ["Առաջին ընտրյալը", "Ավելացնել կայան ընտրյալներին"],
+                favorites_10: ["Ընտրյալների հավաքորդ", "10 կայան ընտրյալներում"],
+                favorites_25: ["Ռադիոյի գուրման", "25 կայան ընտրյալներում"],
+                twenty_hours: ["Քսանժամյա", "20 ժամ լսել"],
+                fifty_hours: ["Հիսունժամյա", "50 ժամ լսել"],
+                hundred_hours: ["Հարյուրյակ", "100 ժամ լսել"],
+                all_stations: ["Տիեզերք", "Լսել բոլոր կայանները"],
+                days_7: ["Ռադիոյի շաբաթ", "Լսել 7 տարբեր օր"],
+                days_30: ["Ռադիոյի ամիս", "Լսել 30 տարբեր օր"],
+                long_haul: ["Երկար թռիչք", "5 ժամ մեկ սեսիայում"],
+                marathon_ultra: ["Ուլտրամարաթոն", "8 ժամ մեկ սեսիայում"],
+                sleep_legend: ["Քնի լեգենդ", "10 անգամ քնի ժամաչափ"],
+                share_legend: ["Ժողովրդի սիրելին", "Կիսվել 10 անգամ"],
+                night_legend: ["Գիշերային լեգենդ", "10 ժամ գիշերը"],
+                theme_master: ["Ոճի վարպետ", "Օգտագործել բոլոր 22 թեմաները"],
+                achievement_hunter: ["Որսորդ", "15 ձեռքբերում"],
+                achievement_master: ["Ձեռքբերումների վարպետ", "30 ձեռքբերում"],
+                completionist: ["HatoRadio լեգենդ", "Բացել մնացած բոլորը"]
+            }
+        }
+    }
+};
+
+const STATIONS_DATA = [
+    { slug: 'novoe_radio', icon: '📻', ru: 'Новое Радио', en: 'Novoe Radio', hy: 'Նովոե Ռադիո' },
+    { slug: 'rr_main', icon: '🎵', ru: 'Рекорд', en: 'Record', hy: 'Ռեկորդ' },
+    { slug: 'rus', icon: '🇷🇺', ru: 'Русские Миксы', en: 'Russian Mixes', hy: 'Ռուսական Միքսեր' },
+    { slug: 'naft', icon: '📼', ru: 'Нафталин FM', en: 'Naftalin FM', hy: 'Նաֆտալին FM' },
+    { slug: 'alltimers', icon: '⏳', ru: 'Хиты Всех Времен', en: 'All-Time Hits', hy: 'Բոլոր ժամանակների հիթեր' },
+    { slug: 'sd90', icon: '🕺', ru: 'Супердискотека 90-х', en: '90s Superdisco', hy: 'Սուպերդիսկոտեկա 90-ականների' },
+    { slug: 'russianhits', icon: '🔥', ru: 'Русские Хиты', en: 'Russian Hits', hy: 'Ռուսական հիթեր' },
+    { slug: 'deep', icon: '🌊', ru: 'Дип Хаус', en: 'Deep House', hy: 'Դիփ Հաուս' },
+    { slug: 'chil', icon: '❄️', ru: 'Чилл-Аут', en: 'Chill-Out', hy: 'Չիլ-Աութ' },
+    { slug: 'mix', icon: '🔀', ru: 'Мегамикс', en: 'Megamix', hy: 'Մեգամիքս' },
+    { slug: 'rock', icon: '🎸', ru: 'Рок', en: 'Rock', hy: 'Ռոք' },
+    { slug: 'rmx', icon: '🔄', ru: 'Ремиксы', en: 'Remixes', hy: 'Ռեմիքսներ' },
+    { slug: 'gop', icon: '💃', ru: 'Гоп FM', en: 'Gop FM', hy: 'Գոպ FM' },
+    { slug: 'bighits', icon: '💥', ru: 'Биг Хитс', en: 'Big Hits', hy: 'Մեծ հիթեր' },
+    { slug: 'chillhouse', icon: '🏠', ru: 'Чилл Хаус', en: 'Chill House', hy: 'Չիլլ Հաուս' },
+    { slug: 'melodic', icon: '🎹', ru: 'Мелодик Техно', en: 'Melodic Techno', hy: 'Մելոդիկ Տեխնո' },
+    { slug: '1980', icon: '🕹️', ru: 'Рекорд 80-х', en: 'Record 80s', hy: 'Ռեկորդ 80-ականներ' },
+    { slug: 'summerparty', icon: '☀️', ru: 'Летние Танцы', en: 'Summer Dance', hy: 'Ամառային պարեր' },
+    { slug: 'tm', icon: '🚀', ru: 'Трансмиссия', en: 'Trancemission', hy: 'Տրանսմիսիա' },
+    { slug: 'russiangold', icon: '🏆', ru: 'Русское Золото', en: 'Russian Gold', hy: 'Ռուսական ոսկի' },
+    { slug: 'ps', icon: '🏴‍☠️', ru: 'Пиратская Станция', en: 'Pirate Station', hy: 'Ծովահենների կայան' },
+    { slug: 'mashup', icon: '🎛️', ru: 'Мэшап', en: 'Mashup', hy: 'Մեշափ' },
+    { slug: 'ibiza', icon: '👼', ru: 'Ибица', en: 'Ibiza', hy: 'Իբիզա' },
+    { slug: 'mdl', icon: '💏', ru: 'Медляк FM', en: 'Medlyak FM', hy: 'Մեդլյակ FM' },
+    { slug: 'party', icon: '🥳', ru: 'Пати 24/7', en: 'Party 24/7', hy: 'Փարթի 24/7' },
+    { slug: 'phonk', icon: '🚗', ru: 'Фонк', en: 'Phonk', hy: 'Ֆոնկ' },
+    { slug: 'gold', icon: '🥇', ru: 'Рекорд Голд', en: 'Record Gold', hy: 'Ռեկորդ Գոլդ' },
+    { slug: 'rv', icon: '🙌', ru: 'Руки Вверх!', en: 'Ruki Vverh!', hy: 'Ռուկի Վվերխ!' },
+    { slug: 'hype', icon: '📈', ru: 'На Хайпе', en: 'On Hype', hy: 'Հայփ' },
+    { slug: 'rap', icon: '🎤', ru: 'Рэп Хиты', en: 'Rap Hits', hy: 'Ռեփ հիթեր' },
+    { slug: 'rapclassics', icon: '📻', ru: 'Рэп Классика', en: 'Rap Classics', hy: 'Ռեփ դասականներ' },
+    { slug: 'trancehits', icon: '🌌', ru: 'Транс Классика', en: 'Trance Classics', hy: 'Տրանս դասականներ' },
+    { slug: 'drumhits', icon: '🥁', ru: 'Драм-н-Бейс Классика', en: 'D\'n\'B Classics', hy: 'Դրամ ընդ Բեյս դասականներ' },
+    { slug: 'armin', icon: '🎧', ru: 'Армин ван Бюрен', en: 'Armin van Buuren', hy: 'Արմին վան Բյուրեն' },
+    { slug: 'summerlounge64', icon: '🍹', ru: 'Летний Лаундж', en: 'Summer Lounge', hy: 'Ամառային լաունջ' },
+    { slug: 'organic', icon: '🌱', ru: 'Органик', en: 'Organic', hy: 'Օրգանիկ' },
+    { slug: 'vip', icon: '💎', ru: 'Вип Хаус', en: 'VIP House', hy: 'VIP Հաուս' },
+    { slug: 'brks', icon: '💔', ru: 'Брейкс', en: 'Breaks', hy: 'Բրեյքս' },
+    { slug: 'liquidfunk', icon: '💧', ru: 'Ликвид Фанк', en: 'Liquid Funk', hy: 'Լիքվիդ Ֆանկ' },
+    { slug: 'workout', icon: '🏋️', ru: 'Воркаут', en: 'Workout', hy: 'Վորքաութ' },
+    { slug: 'club', icon: '⚡', ru: 'ЕДМ', en: 'EDM', hy: 'EDM' },
+    { slug: 'jackin', icon: '🔊', ru: 'Бейс Хаус', en: 'Bass House', hy: 'Բեյս Հաուս' },
+    { slug: 'goa', icon: '🍄', ru: 'Гоа/Псай', en: 'Goa/Psy', hy: 'Գոա/Փսայ' },
+    { slug: '2010', icon: '📱', ru: 'Танцы 10-х', en: '10s Dance', hy: '10-ականների պարեր' },
+    { slug: 'trancehouse', icon: '🏠', ru: 'Трансхаус', en: 'Trancehouse', hy: 'Տրանսհաուս' },
+    { slug: 'yo', icon: '🌑', ru: 'Блэк Рэп', en: 'Black Rap', hy: 'Սև ռեփ' },
+    { slug: 'techno', icon: '🤖', ru: 'Техно', en: 'Techno', hy: 'Տեխնո' },
+    { slug: 'trop', icon: '🌴', ru: 'Тропикал', en: 'Tropical', hy: 'Տրոպիկալ' },
+    { slug: 'lofi', icon: '☕', ru: 'Лоу-Фай', en: 'Lo-Fi', hy: 'Լոու-Ֆայ' },
+    { slug: 'techouse', icon: '⚙️', ru: 'Тех Хаус', en: 'Tech House', hy: 'Տեխ Հաուս' },
+    { slug: 'trap', icon: '🪤', ru: 'Трэп', en: 'Trap', hy: 'Թրեփ' },
+    { slug: 'technopop', icon: '🎹', ru: 'Технопоп', en: 'Technopop', hy: 'Տեխնոփոփ' },
+    { slug: '1970', icon: '🕺', ru: 'Танцы 70-х', en: '70s Dance', hy: '70-ականների պարեր' },
+    { slug: 'dream', icon: '💭', ru: 'Дрим Дэнс', en: 'Dream Dance', hy: 'Երազանքի պար' },
+    { slug: 'neurofunk', icon: '🧠', ru: 'Нейрофанк', en: 'Neurofunk', hy: 'Նեյրոֆանկ' },
+    { slug: 'ambient', icon: '🌿', ru: 'Эмбиент', en: 'Ambient', hy: 'Էմբիենտ' },
+    { slug: 'eurodance', icon: '🇪🇺', ru: 'Евродэнс', en: 'Eurodance', hy: 'Եվրոդենս' },
+    { slug: 'lofihouse', icon: '🏡', ru: 'Лоу-Фай Хаус', en: 'Lo-Fi House', hy: 'Լոու-Ֆայ Հաուս' },
+    { slug: 'househits', icon: '🏆', ru: 'Хаус Хиты', en: 'House Hits', hy: 'Հաուս հիթեր' },
+    { slug: 'uplift', icon: '☁️', ru: 'Аплифтинг', en: 'Uplifting', hy: 'Ափլիֆթինգ' },
+    { slug: 'tiesto', icon: '🎧', ru: 'Тиесто', en: 'Tiesto', hy: 'Տիեստո' },
+    { slug: 'asot', icon: '✨', ru: 'Эй Стейт оф Транс', en: 'A State of Trance', hy: 'A State of Trance' },
+    { slug: 'deti', icon: '🌼', ru: 'Веснушка FM', en: 'Vesnushka FM', hy: 'Վեսնուշկա FM' },
+    { slug: 'symph', icon: '🎻', ru: 'Симфония FM', en: 'Symphony FM', hy: 'Սիմֆոնիա FM' },
+    { slug: 'mini', icon: '➖', ru: 'Минимал/Тех', en: 'Minimal/Tech', hy: 'Մինիմալ/Տեխ' },
+    { slug: 'top100edm', icon: '💯', ru: 'ТОП 100 ЕДМ', en: 'TOP 100 EDM', hy: 'TOP 100 EDM' },
+    { slug: 'dreampop', icon: '💭', ru: 'Дрим Поп', en: 'Dream Pop', hy: 'Երազանքի փոփ' },
+    { slug: 'houseclss', icon: '📻', ru: 'Хаус Классика', en: 'House Classics', hy: 'Հաուս դասականներ' },
+    { slug: 'guetta', icon: '🎧', ru: 'Дэвид Гетта', en: 'David Guetta', hy: 'Դևիդ Գետտա' },
+    { slug: 'discofunk', icon: '🕺', ru: 'Диско/Фанк', en: 'Disco/Funk', hy: 'Դիսկո/Ֆանկ' },
+    { slug: 'hbass', icon: '💢', ru: 'Хард Бейс', en: 'Hard Bass', hy: 'Հարդ Բեյս' },
+    { slug: 'afro', icon: '🥁', ru: 'Афро Хаус', en: 'Afro House', hy: 'Աֆրո Հաուս' },
+    { slug: 'rave', icon: '🎉', ru: 'Рейв FM', en: 'Rave FM', hy: 'Ռեյվ FM' },
+    { slug: 'nudance', icon: '💃', ru: 'Ню Дэнс', en: 'Nu Dance', hy: 'Նյու Դենս' },
+    { slug: 'cadillac', icon: '🎷', ru: 'Танцы 60-х', en: '60s Dance', hy: '60-ականների պարեր' },
+    { slug: 'dc', icon: '🤘', ru: 'Дэнскор', en: 'Dancecore', hy: 'Դենսքոր' },
+    { slug: 'fut', icon: '🚀', ru: 'Фьюче Хаус', en: 'Future House', hy: 'Ֆյուչըր Հաուս' },
+    { slug: 'darkside', icon: '🌑', ru: 'Дарксайд', en: 'Darkside', hy: 'Դարքսայդ' },
+    { slug: 'futurerave', icon: '🔮', ru: 'Фьюче Рейв', en: 'Future Rave', hy: 'Ֆյուչըր Ռեյվ' },
+    { slug: 'reggae', icon: '🌴', ru: 'Регги', en: 'Reggae', hy: 'Ռեգգի' },
+    { slug: 'elect', icon: '⚡', ru: 'Электро', en: 'Electro', hy: 'Էլեկտրո' },
+    { slug: 'teo', icon: '🥊', ru: 'Хардстайл', en: 'Hardstyle', hy: 'Հարդսթայլ' },
+    { slug: 'dub', icon: '🎛️', ru: 'Дабстеп', en: 'Dubstep', hy: 'Դաբստեպ' },
+    { slug: 'progr', icon: '📈', ru: 'Прогрессив', en: 'Progressive', hy: 'Պրոգրեսիվ' },
+    { slug: 'synth', icon: '🌆', ru: 'Синтвейв', en: 'Synthwave', hy: 'Սինթվեյվ' },
+    { slug: 'latina', icon: '💃', ru: 'Латина Дэнс', en: 'Latina Dance', hy: 'Լատինա Դենս' },
+    { slug: 'edmhits', icon: '📻', ru: 'ЕДМ Классика', en: 'EDM Classics', hy: 'EDM դասականներ' },
+    { slug: 'tecktonik', icon: '👟', ru: 'Тектоник', en: 'Tecktonik', hy: 'Տեկտոնիկ' },
+    { slug: 'jungle', icon: '🌿', ru: 'Джангл', en: 'Jungle', hy: 'Ջանգլ' },
+    { slug: 'hypno', icon: '🌀', ru: 'Гипнотик', en: 'Hypnotic', hy: 'Հիպնոտիկ' },
+    { slug: 'ukgarage', icon: '🇬🇧', ru: 'ЮК Гараж', en: 'UK Garage', hy: 'UK Garage' },
+    { slug: 'gast', icon: '🚧', ru: 'Гастарбайтер FM', en: 'Gastarbaiter FM', hy: 'Գաստարբայթեր FM' },
+    { slug: 'mt', icon: '⏱️', ru: 'Мидтемпо', en: 'Midtempo', hy: 'Միդտեմպո' },
+    { slug: 'fbass', icon: '🎸', ru: 'Фьюче Бейс', en: 'Future Bass', hy: 'Ֆյուչըր Բեյս' },
+    { slug: 'garrix', icon: '🎧', ru: 'Мартин Гаррикс', en: 'Martin Garrix', hy: 'Մարտին Գարիքս' },
+    { slug: 'mmbt', icon: '🐌', ru: 'Мумбатон', en: 'Moombahton', hy: 'Մումբաթոն' },
+    { slug: '2step', icon: '👟', ru: 'Ту-степ', en: '2-step', hy: '2-step' },
+    { slug: 'complextro', icon: '🧩', ru: 'Комплекстро', en: 'Complextro', hy: 'Քոմփլեքստրո' },
+    { slug: 'groovetribal', icon: '🥁', ru: 'Грув/Трайбл', en: 'Groove/Tribal', hy: 'Գրուվ/Թրայբլ' },
+    { slug: 'christmaschill', icon: '🎄', ru: 'Рождественский Чилл', en: 'Christmas Chill', hy: 'Սուրբ Ծննդյան Չիլ' },
+    { slug: 'christmas', icon: '🎅', ru: 'Рождество', en: 'Christmas', hy: 'Սուրբ Ծնունդ' },
+    { slug: 'ruszima', icon: '❄️', ru: 'Русская Зима', en: 'Russian Winter', hy: 'Ռուսական Ձմեռ' },
+    { slug: 'dfm', icon: '🎧', ru: 'DFM', en: 'DFM', hy: 'DFM' },
+    { slug: 'europa_plus', icon: '🌍', ru: 'Европа Плюс', en: 'Europa Plus', hy: 'Եվրոպա Պլյուս' },
+    { slug: 'retro_fm', icon: '🕰️', ru: 'Ретро FM', en: 'Retro FM', hy: 'Ռետրո FM' },
+    { slug: 'radio_dacha', icon: '🏡', ru: 'Радио Дача', en: 'Radio Dacha', hy: 'Ռադիո Դաչա' },
+    { slug: 'radio_shanson', icon: '🎸', ru: 'Радио Шансон', en: 'Radio Shanson', hy: 'Ռադիո Շանսոն' },
+    { slug: 'russkoe_radio', icon: '🇷🇺', ru: 'Русское Радио', en: 'Russkoe Radio', hy: 'Ռուսսկոե Ռադիո' }
+];
+
+const STATIONS = STATIONS_DATA.map(function(s) {
+    var streamUrl;
+    switch (s.slug) {
+        case 'novoe_radio': streamUrl = 'https://stream.newradio.ru/novoe96.aacp'; break;
+        case 'dfm': streamUrl = 'https://dfm.hostingradio.ru/dfm96.aacp'; break;
+        case 'europa_plus': streamUrl = 'https://ep256.hostingradio.ru:8052/europaplus256.mp3'; break;
+        case 'retro_fm': streamUrl = 'https://retro.hostingradio.ru:8043/retro256.mp3'; break;
+        case 'radio_dacha': streamUrl = 'http://s0.radioheart.ru:8000/RH73961'; break;
+        case 'radio_shanson': streamUrl = 'https://chanson.hostingradio.ru:8041/chanson128.mp3'; break;
+        case 'russkoe_radio': streamUrl = 'https://rusradio.hostingradio.ru/rusradio96.aacp'; break;
+        default: streamUrl = 'https://radiorecord.hostingradio.ru/' + s.slug + '96.aacp';
+    }
+    var logo = NON_RR_SLUGS.indexOf(s.slug) === -1
+        ? LOGO_URL_TEMPLATE.replace('{slug}', s.slug)
+        : null;
+    return { id: s.slug, icon: s.icon, ru: s.ru, en: s.en, hy: s.hy, stream: streamUrl, logo: logo };
+});
+
+const grid = document.getElementById('stationsGrid');
+const searchInput = document.getElementById('searchInput');
+const bottomPlayer = document.getElementById('bottomPlayer');
+const inlineAudio = document.getElementById('inlineAudio');
+const bpStationName = document.getElementById('bpStationName');
+const bpStationLabel = document.getElementById('bpStationLabel');
+const bpVolumeSlider = document.getElementById('bpVolumeSlider');
+const bpMute = document.getElementById('bpMute');
+const bpPlayBtn = document.getElementById('bpPlayBtn');
+const bpPrevBtn = document.getElementById('bpPrevBtn');
+const bpNextBtn = document.getElementById('bpNextBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsModal = document.getElementById('settingsModal');
+const settingsTitle = document.getElementById('settingsTitle');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+const langBtn = document.getElementById('langBtn');
+const langMenu = document.getElementById('langMenu');
+const sleepBtn = document.getElementById('sleepBtn');
+const sleepMenu = document.getElementById('sleepMenu');
+const liveClock = document.getElementById('liveClock');
+const statsBtn = document.getElementById('statsBtn');
+const statsModal = document.getElementById('statsModal');
+const statsContent = document.getElementById('statsContent');
+const shareBtn = document.getElementById('shareBtn');
+const toastContainer = document.getElementById('toastContainer');
+const themeGrid = document.getElementById('themeGrid');
+const leaderboardBtn = document.getElementById('leaderboardBtn');
+const leaderboardModal = document.getElementById('leaderboardModal');
+const syncDot = document.getElementById('syncDot');
+
+let currentSearch = '';
+let activeStationId = null;
+let currentTheme = 'theme-vintage';
+let currentLang = 'ru';
+let sleepTimerEnd = null;
+let sleepInterval = null;
+let audioCtx = null;
+let audioSource = null;
+let eqFilters = [];
+let gainNode = null;
+let currentVolume = 0.15;
+let isMuted = false;
+let webAudioDisabled = false;
+let sessionSwitches = 0;
+let sessionSeconds = 0;
+let searchedThisSession = false;
+let leaderboardUnsubscribe = null;
+let currentTab = 'all';
+let favorites = [];
+
+const EQ_PRESETS = {
+    flat: [0, 0, 0], bass: [10, 0, -2], vocal: [-3, 5, 2],
+    rock: [5, -1, 6], club: [6, 2, 4], pop: [-2, 4, 2]
+};
+
+try {
+    const savedTheme = localStorage.getItem('hato_theme');
+    if (savedTheme) {
+        currentTheme = savedTheme;
+        document.body.className = currentTheme;
+        document.documentElement.className = currentTheme;
+    }
+    const savedLang = localStorage.getItem('hato_lang');
+    if (savedLang && I18N[savedLang]) currentLang = savedLang;
+    favorites = JSON.parse(localStorage.getItem('hato_favorites') || '[]');
+    if (!Array.isArray(favorites)) favorites = [];
+} catch (e) { favorites = []; }
+
+// ==================== STATS ====================
+function getStats() {
+    try {
+        const s = JSON.parse(localStorage.getItem('hato_stats') || '{}');
+        return {
+            totalSeconds: s.totalSeconds || 0,
+            perStation: s.perStation || {},
+            uniqueStations: s.uniqueStations || [],
+            themesUsed: s.themesUsed || [],
+            langsUsed: s.langsUsed || [],
+            totalPlays: s.totalPlays || 0,
+            unlocked: s.unlocked || [],
+            eqUsed: s.eqUsed || false,
+            eqPresetsUsed: s.eqPresetsUsed || [],
+            hasShared: s.hasShared || false,
+            shareCount: s.shareCount || 0,
+            sleepUsed: s.sleepUsed || false,
+            sleepCount: s.sleepCount || 0,
+            nightSeconds: s.nightSeconds || 0,
+            dawnListened: s.dawnListened || false,
+            longSession: s.longSession || false,
+            searchedThisSession: s.searchedThisSession || false,
+            activeDays: s.activeDays || []
+        };
+    } catch(e) {
+        return { totalSeconds: 0, perStation: {}, uniqueStations: [], themesUsed: [], langsUsed: [], totalPlays: 0, unlocked: [], eqUsed: false, eqPresetsUsed: [], hasShared: false, shareCount: 0, sleepUsed: false, sleepCount: 0, nightSeconds: 0, dawnListened: false, longSession: false, searchedThisSession: false, activeDays: [] };
+    }
+}
+
+const ACHIEVEMENTS = [
+    // === Базовые ===
+    { id: 'first_play',   icon: '🎵', check: s => s.totalPlays >= 1 },
+    { id: 'first_theme',  icon: '🎨', check: s => s.themesUsed.length >= 1 },
+    { id: 'first_favorite', icon: '💖', check: () => favorites.length >= 1 },
+    { id: 'ten_stations', icon: '🎧', check: s => s.uniqueStations.length >= 10 },
+    { id: 'stylish',      icon: '🎨', check: s => s.themesUsed.length >= 5 },
+    { id: 'sound_engineer', icon: '🎚️', check: s => s.eqUsed },
+    { id: 'eq_gourmet',   icon: '🎛️', check: s => s.eqPresetsUsed.length >= 3 },
+    { id: 'shared',       icon: '🔗', check: s => s.hasShared },
+    { id: 'sleep_master', icon: '😴', check: s => s.sleepUsed },
+    { id: 'search_master', icon: '🔍', check: () => searchedThisSession },
+    // === Средние ===
+    { id: 'fifty_stations', icon: '📻', check: s => s.uniqueStations.length >= 50 },
+    { id: 'favorites_10', icon: '💝', check: () => favorites.length >= 10 },
+    { id: 'hour_listen',  icon: '⏰', check: s => s.totalSeconds >= 3600 },
+    { id: 'ten_hours',    icon: '⏳', check: s => s.totalSeconds >= 36000 },
+    { id: 'theme_collector', icon: '🖌️', check: s => s.themesUsed.length >= 10 },
+    { id: 'polyglot',     icon: '🌍', check: s => s.langsUsed.length >= 3 },
+    { id: 'night',        icon: '🌙', check: () => { const h = new Date().getHours(); return h >= 0 && h < 5; } },
+    { id: 'early_bird',   icon: '🌅', check: () => { const h = new Date().getHours(); return h >= 5 && h < 8; } },
+    { id: 'night_marathon', icon: '🌃', check: s => s.nightSeconds >= 10800 },
+    { id: 'dawn_listener', icon: '🌄', check: s => s.dawnListened },
+    { id: 'station_hopper', icon: '🦘', check: () => sessionSwitches >= 20 },
+    { id: 'long_session', icon: '⏱️', check: () => sessionSeconds >= 7200 },
+    { id: 'all_eq',       icon: '🎚️', check: s => s.eqPresetsUsed.length >= 6 },
+    { id: 'generous',     icon: '🎁', check: s => s.shareCount >= 3 },
+    { id: 'days_7',       icon: '📅', check: s => s.activeDays.length >= 7 },
+    { id: 'sleep_legend', icon: '💤', check: s => (s.sleepCount || 0) >= 10 },
+    { id: 'share_legend', icon: '📣', check: s => (s.shareCount || 0) >= 10 },
+    // === Сложные ===
+    { id: 'twenty_hours', icon: '🕐', check: s => s.totalSeconds >= 72000 },
+    { id: 'favorites_25', icon: '💘', check: () => favorites.length >= 25 },
+    { id: 'long_haul',    icon: '🛣️', check: () => sessionSeconds >= 18000 },
+    { id: 'theme_master', icon: '🌈', check: s => s.themesUsed.length >= 22 },
+    { id: 'night_legend', icon: '🌟', check: s => s.nightSeconds >= 36000 },
+    { id: 'achievement_hunter', icon: '🎯', check: s => s.unlocked.length >= 15 },
+    // === Очень сложные ===
+    { id: 'fifty_hours',  icon: '⏲️', check: s => s.totalSeconds >= 180000 },
+    { id: 'marathon_ultra', icon: '🏃', check: () => sessionSeconds >= 28800 },
+    { id: 'days_30',      icon: '🗓️', check: s => s.activeDays.length >= 30 },
+    { id: 'all_stations', icon: '🌐', check: s => s.uniqueStations.length >= STATIONS.length },
+    { id: 'achievement_master', icon: '🏅', check: s => s.unlocked.length >= 30 },
+    // === Легендарные ===
+    { id: 'hundred_hours', icon: '💎', check: s => s.totalSeconds >= 360000 },
+    { id: 'completionist', icon: '👑', check: s => s.unlocked.length >= ACHIEVEMENTS.length - 1 }
+];
+
+function checkAchievements() {
+    for (let pass = 0; pass < 2; pass++) {
+        const s = getStats();
+        s.longSession = s.longSession || (sessionSeconds >= 7200);
+        s.searchedThisSession = s.searchedThisSession || searchedThisSession;
+        try { localStorage.setItem('hato_stats', JSON.stringify(s)); } catch(e) {}
+
+        let unlockedAny = false;
+        ACHIEVEMENTS.forEach(a => {
+            if (s.unlocked.includes(a.id)) return;
+            if (a.check(s)) {
+                s.unlocked.push(a.id);
+                saveStats(s);
+                const t = I18N[currentLang].stats.achievements[a.id];
+                if (t) showToast('🏆 ' + a.icon + ' ' + t[0]);
+                unlockedAny = true;
+            }
+        });
+        if (!unlockedAny) break;
+    }
+    syncStatsToFirebase();
+}
+
+function recordPlay(stationId) {
+    const s = getStats();
+    s.totalPlays++;
+    if (!s.uniqueStations.includes(stationId)) s.uniqueStations.push(stationId);
+    saveStats(s);
+    checkAchievements();
+}
+
+function recordTime(seconds) {
+    if (!activeStationId) return;
+    const s = getStats();
+    s.totalSeconds += seconds;
+    s.perStation[activeStationId] = (s.perStation[activeStationId] || 0) + seconds;
+    const h = new Date().getHours();
+    if (h >= 0 && h < 5) s.nightSeconds += seconds;
+    if (h >= 5 && h < 8) s.dawnListened = true;
+    sessionSeconds += seconds;
+    if (sessionSeconds >= 7200) s.longSession = true;
+
+    // Трекинг активных дней
+    try {
+        const today = new Date().toISOString().split('T')[0];
+        if (s.activeDays.indexOf(today) === -1 && s.activeDays.length < 1000) {
+            s.activeDays.push(today);
+        }
+    } catch(e) {}
+
+    saveStats(s);
+    checkAchievements();
+}
+
+setInterval(() => {
+    if (!inlineAudio.paused && !inlineAudio.ended && activeStationId) {
+        recordTime(5);
+    }
+}, 5000);
+
+// ==================== FIREBASE SYNC ====================
+let syncScheduled = false;
+
+function updateSyncDot(state) {
+    if (!syncDot) return;
+    syncDot.className = 'sync-dot ' + state;
+}
+
+function doSync() {
+    if (!window.firebaseReady || !window.firebaseAuth || !window.firebaseAuth.currentUser) {
+        updateSyncDot('error');
+        return;
+    }
+    const uid = window.firebaseAuth.currentUser.uid;
+    const stats = getStats();
+    const nickname = localStorage.getItem('hato_nickname') || ('Слушатель ' + uid.substring(0, 4));
+
+    const data = {
+        nickname: nickname,
+        totalSeconds: stats.totalSeconds,
+        achievementsCount: stats.unlocked.length,
+        totalPlays: stats.totalPlays,
+        uniqueStationsCount: stats.uniqueStations.length,
+        favoritesCount: favorites.length,
+        activeDaysCount: stats.activeDays.length,
+        lastUpdated: Date.now()
+    };
+
+    updateSyncDot('pending');
+    const playerRef = window.firebaseRef(window.firebaseDb, 'players/' + uid);
+    window.firebaseSet(playerRef, data)
+        .then(() => {
+            updateSyncDot('synced');
+        })
+        .catch((err) => {
+            updateSyncDot('error');
+            console.warn('Sync error:', err.code || err.message);
+        });
+}
+
+function syncStatsToFirebase() {
+    if (syncScheduled) return;
+    syncScheduled = true;
+    setTimeout(() => {
+        syncScheduled = false;
+        doSync();
+    }, 3000);
+}
+
+function saveStats(s) {
+    try { localStorage.setItem('hato_stats', JSON.stringify(s)); } catch(e) {}
+    syncStatsToFirebase();
+}
+
+// ==================== FAVORITES ====================
+function toggleFavorite(id, event) {
+    if (event) { event.stopPropagation(); }
+    if (favorites.includes(id)) {
+        favorites = favorites.filter(fId => fId !== id);
+    } else {
+        favorites.push(id);
+    }
+    try { localStorage.setItem('hato_favorites', JSON.stringify(favorites)); } catch(e) {}
+    renderStations();
+    checkAchievements();
+    syncStatsToFirebase();
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    const tabAllEl = document.getElementById('tab-all');
+    const tabFavEl = document.getElementById('tab-fav');
+    if (tabAllEl) tabAllEl.classList.toggle('active', tab === 'all');
+    if (tabFavEl) tabFavEl.classList.toggle('active', tab === 'favorites');
+    renderStations();
+}
+
+// ==================== TOAST ====================
+function showToast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    toastContainer.appendChild(t);
+    setTimeout(() => t.classList.add('show'), 10);
+    setTimeout(() => {
+        t.classList.remove('show');
+        setTimeout(() => t.remove(), 300);
+    }, 3500);
+}
+
+// ==================== Web Audio ====================
+function ensureAudioContext() {
+    if (webAudioDisabled) return;
+    if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+    }
+    try {
+        inlineAudio.setAttribute('crossorigin', 'anonymous');
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioSource = audioCtx.createMediaElementSource(inlineAudio);
+        const low = audioCtx.createBiquadFilter();
+        low.type = 'lowshelf'; low.frequency.value = 200; low.gain.value = 0;
+        const mid = audioCtx.createBiquadFilter();
+        mid.type = 'peaking'; mid.frequency.value = 1000; mid.Q.value = 1; mid.gain.value = 0;
+        const high = audioCtx.createBiquadFilter();
+        high.type = 'highshelf'; high.frequency.value = 5000; high.gain.value = 0;
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = currentVolume;
+        audioSource.connect(low);
+        low.connect(mid);
+        mid.connect(high);
+        high.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        eqFilters = [low, mid, high];
+        applyEQFromStorage();
+    } catch(e) {
+        console.warn('Web Audio init failed', e);
+        webAudioDisabled = true;
+        try { inlineAudio.removeAttribute('crossorigin'); } catch(err) {}
+        audioCtx = null; gainNode = null; audioSource = null; eqFilters = [];
+        inlineAudio.volume = isMuted ? 0 : currentVolume;
+    }
+}
+
+inlineAudio.addEventListener('error', () => {
+    if (webAudioDisabled) return;
+    if (!audioCtx && !audioSource) return;
+    console.warn('Audio error — disabling Web Audio.');
+    webAudioDisabled = true;
+    const ctx = audioCtx;
+    audioCtx = null; audioSource = null; gainNode = null; eqFilters = [];
+    try { if (ctx) ctx.close(); } catch(e) {}
+    try { inlineAudio.removeAttribute('crossorigin'); } catch(e) {}
+    inlineAudio.volume = isMuted ? 0 : currentVolume;
+    if (activeStationId) {
+        const st = STATIONS.find(s => s.id === activeStationId);
+        if (st) setTimeout(() => { inlineAudio.src = st.stream; inlineAudio.play().catch(() => {}); }, 100);
+    }
+    showToast('🔇 Web Audio отключён');
+});
+
+function sliderToVolume(v) { return Math.pow(parseFloat(v) / 100, 3); }
+
+function setVolume(v) {
+    currentVolume = v;
+    if (gainNode && audioCtx) {
+        gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+        gainNode.gain.setTargetAtTime(isMuted ? 0 : v, audioCtx.currentTime, 0.05);
+    } else {
+        inlineAudio.volume = isMuted ? 0 : v;
+    }
+}
+
+function fadeGain(target, duration) {
+    return new Promise(resolve => {
+        if (!gainNode || !audioCtx) { resolve(); return; }
+        const now = audioCtx.currentTime;
+        const start = gainNode.gain.value;
+        gainNode.gain.cancelScheduledValues(now);
+        gainNode.gain.setValueAtTime(start, now);
+        gainNode.gain.linearRampToValueAtTime(target, now + duration);
+        setTimeout(resolve, duration * 1000 + 30);
+    });
+}
+
+function applyEQ(lowG, midG, highG, fromUser) {
+    if (!eqFilters.length) return;
+    eqFilters[0].gain.value = lowG;
+    eqFilters[1].gain.value = midG;
+    eqFilters[2].gain.value = highG;
+    if (fromUser) {
+        const s = getStats();
+        s.eqUsed = true;
+        saveStats(s);
+        checkAchievements();
+    }
+    try { localStorage.setItem('hato_eq', JSON.stringify({ low: lowG, mid: midG, high: highG })); } catch(e) {}
+}
+
+function applyEQFromStorage() {
+    try {
+        const eq = JSON.parse(localStorage.getItem('hato_eq') || 'null');
+        if (eq) {
+            applyEQ(eq.low, eq.mid, eq.high, false);
+            document.getElementById('eqLow').value = eq.low;
+            document.getElementById('eqMid').value = eq.mid;
+            document.getElementById('eqHigh').value = eq.high;
+            updateEQValLabels();
+        }
+    } catch(e) {}
+}
+
+function updateEQValLabels() {
+    document.getElementById('eqLowVal').textContent = document.getElementById('eqLow').value + ' dB';
+    document.getElementById('eqMidVal').textContent = document.getElementById('eqMid').value + ' dB';
+    document.getElementById('eqHighVal').textContent = document.getElementById('eqHigh').value + ' dB';
+}
+
+['eqLow','eqMid','eqHigh'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+        ensureAudioContext();
+        applyEQ(parseFloat(document.getElementById('eqLow').value), parseFloat(document.getElementById('eqMid').value), parseFloat(document.getElementById('eqHigh').value), true);
+        updateEQValLabels();
+        document.querySelectorAll('.eq-preset-btn').forEach(b => b.classList.remove('active'));
+    });
+});
+
+document.querySelectorAll('.eq-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        ensureAudioContext();
+        const preset = EQ_PRESETS[btn.dataset.preset];
+        if (!preset) return;
+        document.getElementById('eqLow').value = preset[0];
+        document.getElementById('eqMid').value = preset[1];
+        document.getElementById('eqHigh').value = preset[2];
+        updateEQValLabels();
+        applyEQ(preset[0], preset[1], preset[2], true);
+        const s = getStats();
+        if (!s.eqPresetsUsed.includes(btn.dataset.preset)) {
+            s.eqPresetsUsed.push(btn.dataset.preset);
+            saveStats(s);
+            checkAchievements();
+        }
+        document.querySelectorAll('.eq-preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    });
+});
+
+// ==================== MEDIA SESSION ====================
+function updateMediaSession(station) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+        const artwork = [];
+        if (station.logo) artwork.push({ src: station.logo, sizes: '256x256', type: 'image/png' });
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: station[currentLang] || station.id,
+            artist: 'HatoRadio', album: 'Multiverse Edition', artwork: artwork
+        });
+    } catch(e) {}
+}
+
+function setupMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+        navigator.mediaSession.setActionHandler('play', () => { inlineAudio.play().catch(() => {}); });
+        navigator.mediaSession.setActionHandler('pause', () => { inlineAudio.pause(); });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+            const idx = STATIONS.findIndex(s => s.id === activeStationId);
+            const prevIdx = idx === -1 ? 0 : (idx - 1 + STATIONS.length) % STATIONS.length;
+            selectStation(STATIONS[prevIdx]);
+        });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+            const idx = STATIONS.findIndex(s => s.id === activeStationId);
+            const nextIdx = idx === -1 ? 0 : (idx + 1) % STATIONS.length;
+            selectStation(STATIONS[nextIdx]);
+        });
+    } catch(e) {}
+}
+setupMediaSessionHandlers();
+
+function updateClock() {
+    if (!liveClock) return;
+    const now = new Date();
+    liveClock.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ==================== SLEEP ====================
+function updateSleepMenu() {
+    if (!sleepMenu) return;
+    const t = I18N[currentLang];
+    sleepMenu.innerHTML =
+        '<div onclick="setSleepTimer(0, event)">' + t.off + '</div>' +
+        '<div onclick="setSleepTimer(15, event)">15 ' + t.min + '</div>' +
+        '<div onclick="setSleepTimer(30, event)">30 ' + t.min + '</div>' +
+        '<div onclick="setSleepTimer(45, event)">45 ' + t.min + '</div>' +
+        '<div onclick="setSleepTimer(60, event)">60 ' + t.min + '</div>';
+}
+
+function updateSleepUI() {
+    if (!sleepBtn) return;
+    if (sleepTimerEnd) {
+        const remaining = Math.max(0, Math.ceil((sleepTimerEnd - Date.now()) / 60000));
+        sleepBtn.innerHTML = '<i class="fas fa-moon"></i><span class="sleep-badge">' + remaining + '</span>';
+        sleepBtn.classList.add('sleep-active');
+    } else {
+        sleepBtn.innerHTML = '<i class="fas fa-moon"></i>';
+        sleepBtn.classList.remove('sleep-active');
+    }
+}
+
+function clearSleepTimer() {
+    if (sleepInterval) clearInterval(sleepInterval);
+    sleepInterval = null; sleepTimerEnd = null;
+}
+
+function setSleepTimer(minutes, event) {
+    if (event) event.stopPropagation();
+    clearSleepTimer();
+    if (minutes > 0) {
+        sleepTimerEnd = Date.now() + minutes * 60000;
+        const s = getStats();
+        s.sleepUsed = true;
+        s.sleepCount = (s.sleepCount || 0) + 1;
+        saveStats(s);
+        checkAchievements();
+        sleepInterval = setInterval(function() {
+            if (!sleepTimerEnd) return;
+            const remaining = sleepTimerEnd - Date.now();
+            if (remaining <= 0) {
+                fadeGain(0, 1).then(() => {
+                    inlineAudio.pause();
+                    clearSleepTimer();
+                    updateSleepUI();
+                    setVolume(currentVolume);
+                });
+                return;
+            }
+            updateSleepUI();
+        }, 1000);
+    }
+    updateSleepUI();
+    if (sleepMenu) sleepMenu.classList.remove('active');
+}
+
+sleepBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    sleepMenu.classList.toggle('active');
+});
+
+// ==================== LANGUAGE ====================
+langBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    langMenu.classList.toggle('active');
+});
+document.addEventListener('click', function() {
+    langMenu.classList.remove('active');
+    sleepMenu.classList.remove('active');
+});
+
+function setLang(lang, event) {
+    if (event) event.stopPropagation();
+    if (!I18N[lang]) return;
+    currentLang = lang;
+    try { localStorage.setItem('hato_lang', lang); } catch(e) {}
+    const s = getStats();
+    if (!s.langsUsed.includes(lang)) { s.langsUsed.push(lang); saveStats(s); checkAchievements(); }
+    const flags = { ru: '🇷🇺', en: '🇬🇧', hy: '🇦🇲' };
+    langBtn.textContent = flags[lang];
+    applyLanguage();
+    renderStations();
+    if (activeStationId) {
+        const st = STATIONS.find(x => x.id === activeStationId);
+        if (st) { bpStationName.textContent = st[lang]; updateMediaSession(st); }
+    }
+    if (statsModal.classList.contains('active')) renderStats();
+    langMenu.classList.remove('active');
+}
+
+function applyLanguage() {
+    const t = I18N[currentLang];
+    searchInput.placeholder = t.search;
+    bpStationLabel.textContent = t.playing;
+    settingsTitle.innerHTML = t.settingsTitle;
+    shareBtn.title = t.share;
+    sleepBtn.title = t.sleep;
+    statsBtn.title = t.statsTitle;
+    if (leaderboardBtn) leaderboardBtn.title = t.leaderboard;
+    const statsBtnLabel = document.querySelector('.settings-stats-btn span[data-i18n="statsTitle"]');
+    if (statsBtnLabel) statsBtnLabel.textContent = t.statsTitle;
+    const tabAllEl = document.getElementById('tab-all');
+    const tabFavEl = document.getElementById('tab-fav');
+    if (tabAllEl) tabAllEl.textContent = t.allStations;
+    if (tabFavEl) tabFavEl.textContent = t.favorites;
+
+    const shareModalH2 = document.querySelector('#shareModal h2');
+    if (shareModalH2) shareModalH2.innerHTML = '<i class="fas fa-share-alt"></i> ' + t.shareModalTitle;
+    const shareModalHint = document.querySelector('#shareModal p');
+    if (shareModalHint) shareModalHint.textContent = t.shareModalHint;
+    const shareCopyBtn = document.getElementById('shareCopyBtn');
+    if (shareCopyBtn && !shareCopyBtn.dataset.loading) {
+        shareCopyBtn.innerHTML = '<i class="fas fa-copy"></i> ' + t.shareCopyBtn;
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(function(btn) {
+        const keyEl = btn.querySelector('[data-theme-name]');
+        if (keyEl) {
+            const key = keyEl.dataset.themeName;
+            if (t.themes[key]) {
+                keyEl.textContent = t.themes[key][0];
+                btn.querySelector('[data-theme-desc]').textContent = t.themes[key][1];
+            }
+        }
+    });
+    updateSleepMenu();
+}
+
+// ==================== THEMES ====================
+function renderThemeGrid() {
+    if (!themeGrid) return;
+    themeGrid.innerHTML = '';
+    THEME_DEFS.forEach(def => {
+        const btn = document.createElement('button');
+        btn.className = 'theme-btn' + (currentTheme === def.id ? ' active' : '');
+        btn.dataset.theme = def.id;
+        btn.onclick = function() { setTheme(def.id, btn); };
+        btn.innerHTML = '<div class="color-preview">' +
+            '<span style="background:' + def.colors[0] + '"></span>' +
+            '<span style="background:' + def.colors[1] + '"></span>' +
+            '<span style="background:' + def.colors[2] + '"></span>' +
+            '</div><div><div style="font-weight:bold; font-family:var(--font-title)" data-theme-name="' + def.key + '">—</div>' +
+            '<div style="font-size:11px; opacity:0.7" data-theme-desc="' + def.key + '">—</div></div>';
+        themeGrid.appendChild(btn);
+    });
+    document.querySelectorAll('.theme-btn').forEach(function(btn) {
+        const keyEl = btn.querySelector('[data-theme-name]');
+        if (keyEl) {
+            const key = keyEl.dataset.themeName;
+            const t = I18N[currentLang].themes[key];
+            if (t) {
+                keyEl.textContent = t[0];
+                btn.querySelector('[data-theme-desc]').textContent = t[1];
+            }
+        }
+    });
+}
+
+settingsBtn.addEventListener('click', function() { settingsModal.classList.add('active'); });
+function closeSettings() { settingsModal.classList.remove('active'); }
+settingsModal.addEventListener('click', function(e) { if (e.target === settingsModal) closeSettings(); });
+
+function setTheme(themeName, btn) {
+    currentTheme = themeName;
+    document.body.className = themeName;
+    document.documentElement.className = themeName;
+    if (window.opener) document.body.classList.add('standalone-mode');
+    try { localStorage.setItem('hato_theme', themeName); } catch (e) {}
+    document.querySelectorAll('.theme-btn').forEach(function(b) { b.classList.remove('active'); });
+    if(btn) btn.classList.add('active');
+    const s = getStats();
+    if (!s.themesUsed.includes(themeName)) {
+        s.themesUsed.push(themeName);
+        saveStats(s);
+        checkAchievements();
+    }
+}
+
+// ==================== STATS MODAL ====================
+statsBtn.addEventListener('click', () => { renderStats(); statsModal.classList.add('active'); });
+function openStatsFromSettings() { closeSettings(); renderStats(); statsModal.classList.add('active'); }
+function closeStats() { statsModal.classList.remove('active'); }
+statsModal.addEventListener('click', function(e) { if (e.target === statsModal) closeStats(); });
+
+function formatTime(sec) {
+    sec = Math.floor(sec);
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (h > 0) return h + 'ч ' + m + 'м';
+    return m + 'м ' + (sec % 60) + 'с';
+}
+
+function renderStats() {
+    const s = getStats();
+    const t = I18N[currentLang].stats;
+    const unlockedCount = s.unlocked.length;
+    const totalAchievements = ACHIEVEMENTS.length;
+
+    const entries = Object.entries(s.perStation)
+        .map(([id, sec]) => ({ station: STATIONS.find(x => x.id === id), sec }))
+        .filter(e => e.station)
+        .sort((a, b) => b.sec - a.sec)
+        .slice(0, 5);
+
+    let topHtml = '<div class="top-stations">';
+    if (entries.length === 0) {
+        topHtml += '<div style="color:var(--text-muted); font-style:italic; padding:20px; text-align:center;">' + t.noTop + '</div>';
+    } else {
+        entries.forEach((e, i) => {
+            topHtml += '<div class="top-station-row"><span class="rank">' + (i + 1) + '</span><span class="name">' + (e.station[currentLang] || e.station.id) + '</span><span class="time">' + formatTime(e.sec) + '</span></div>';
+        });
+    }
+    topHtml += '</div>';
+
+    let achHtml = '<div class="achievements-grid">';
+    ACHIEVEMENTS.forEach(a => {
+        const info = t.achievements[a.id];
+        if (!info) return;
+        const unlocked = s.unlocked.includes(a.id);
+        achHtml += '<div class="achievement ' + (unlocked ? 'unlocked' : 'locked') + '"><div class="ach-icon">' + (unlocked ? a.icon : '🔒') + '</div><div class="ach-name">' + info[0] + '</div><div class="ach-desc">' + info[1] + '</div></div>';
+    });
+    achHtml += '</div>';
+
+    statsContent.innerHTML = '<div class="stats-summary">' +
+        '<div class="stat-card"><div class="stat-value">' + formatTime(s.totalSeconds) + '</div><div class="stat-label">' + t.totalTime + '</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + s.totalPlays + '</div><div class="stat-label">' + t.totalPlays + '</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + s.uniqueStations.length + '</div><div class="stat-label">' + t.uniqueStations + '</div></div>' +
+        '<div class="stat-card"><div class="stat-value">' + unlockedCount + '/' + totalAchievements + '</div><div class="stat-label">' + t.unlockedCount + '</div></div>' +
+        '</div><h3>' + t.topTitle + '</h3>' + topHtml +
+        '<h3>' + t.achTitle + '</h3>' + achHtml;
+}
+
+// ==================== LEADERBOARD ====================
+function openLeaderboard() {
+    const input = document.getElementById('nicknameInput');
+    if (input) input.value = localStorage.getItem('hato_nickname') || '';
+    leaderboardModal.classList.add('active');
+    loadLeaderboard();
+    renderMyStatsLabel();
+}
+
+function closeLeaderboard() {
+    leaderboardModal.classList.remove('active');
+    if (leaderboardUnsubscribe) { leaderboardUnsubscribe(); leaderboardUnsubscribe = null; }
+}
+
+function renderMyStatsLabel() {
+    const el = document.getElementById('myStatsLabel');
+    if (!el) return;
+    const s = getStats();
+    const nick = localStorage.getItem('hato_nickname') || 'без никнейма';
+    el.textContent = '📊 Твои данные: ' + formatTime(s.totalSeconds) + ' • ' + s.unlocked.length + ' ачивок • ник: ' + nick;
+}
+
+function loadLeaderboard() {
+    const contentEl = document.getElementById('leaderboardContent');
+    if (!contentEl) return;
+    contentEl.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:20px;">Загрузка...</p>';
+
+    if (!window.firebaseReady || !window.firebaseDb) {
+        contentEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px; font-style:italic;">⏳ Firebase подключается... Подождите пару секунд и откройте снова.</p>';
+        return;
+    }
+
+    if (leaderboardUnsubscribe) leaderboardUnsubscribe();
+
+    const playersRef = window.firebaseRef(window.firebaseDb, 'players');
+    const q = window.firebaseQuery(playersRef, window.firebaseOrderByChild('totalSeconds'), window.firebaseLimitToLast(20));
+
+    leaderboardUnsubscribe = window.firebaseOnValue(q, (snapshot) => {
+        const players = [];
+        snapshot.forEach((child) => {
+            players.push({ id: child.key, ...child.val() });
+        });
+        players.reverse();
+        renderLeaderboardUI(players);
+    }, (error) => {
+        console.error('Leaderboard error:', error);
+        contentEl.innerHTML = '<p style="color:#ff6b6b; text-align:center; padding:20px;">Ошибка: ' + error.message + '</p>';
+    });
+}
+
+function renderLeaderboardUI(players) {
+    const contentEl = document.getElementById('leaderboardContent');
+    const myUid = window.firebaseAuth && window.firebaseAuth.currentUser ? window.firebaseAuth.currentUser.uid : null;
+
+    if (players.length === 0) {
+        contentEl.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:30px; font-style:italic;">Пока никого нет. Слушай радио — стань первым!</p>';
+        return;
+    }
+
+    let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+    players.forEach((player, index) => {
+        const rank = index + 1;
+        const name = player.nickname || ('Аноним #' + (player.id || '').substring(0, 4));
+        const time = formatTime(player.totalSeconds || 0);
+        const ach = player.achievementsCount || 0;
+
+        let medal = '';
+        if (rank === 1) medal = '🥇';
+        else if (rank === 2) medal = '🥈';
+        else if (rank === 3) medal = '🥉';
+
+        const isMe = player.id === myUid;
+        const initial = (name || '?').charAt(0).toUpperCase();
+
+        html += '<div class="lb-row' + (isMe ? ' is-me' : '') + '">' +
+            '<span class="lb-rank">' + medal + ' ' + rank + '.</span>' +
+            '<div class="lb-avatar">' + escapeHtml(initial) + '</div>' +
+            '<span class="lb-name">' + escapeHtml(name) + (isMe ? ' (ты)' : '') + '</span>' +
+            '<span class="lb-time">' + time + '</span>' +
+            '<span class="lb-ach">🏆 ' + ach + '</span>' +
+            '</div>';
+    });
+    html += '</div>';
+    contentEl.innerHTML = html;
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+}
+
+function saveNickname() {
+    const input = document.getElementById('nicknameInput');
+    if (!input) return;
+    const nick = input.value.trim();
+    if (!nick) { showToast('⚠️ Введи никнейм'); return; }
+    localStorage.setItem('hato_nickname', nick);
+    showToast('✅ Никнейм: ' + nick);
+    renderMyStatsLabel();
+    doSync();
+}
+
+leaderboardBtn.addEventListener('click', openLeaderboard);
+leaderboardModal.addEventListener('click', function(e) { if (e.target === leaderboardModal) closeLeaderboard(); });
+document.getElementById('saveNicknameBtn').addEventListener('click', saveNickname);
+
+window.addEventListener('firebase-ready', () => {
+    updateSyncDot('synced');
+    doSync();
+});
+
+let syncAttempts = 0;
+const initialSyncCheck = setInterval(() => {
+    syncAttempts++;
+    if (window.firebaseReady) {
+        clearInterval(initialSyncCheck);
+        updateSyncDot('synced');
+        doSync();
+    } else if (syncAttempts > 30) {
+        clearInterval(initialSyncCheck);
+        updateSyncDot('error');
+    }
+}, 500);
+
+// ==================== SHARE ====================
+function openShareModal() {
+    const input = document.getElementById('shareUrlInput');
+    if (input) input.value = SHARE_URL;
+    const modal = document.getElementById('shareModal');
+    if (modal) modal.classList.add('active');
+}
+
+function closeShareModal() {
+    const modal = document.getElementById('shareModal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function copyShareUrl() {
+    let success = false;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(SHARE_URL);
+            success = true;
+        }
+    } catch (e) {}
+    if (!success) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = SHARE_URL;
+            ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+            ta.setAttribute('readonly', '');
+            document.body.appendChild(ta);
+            ta.select(); ta.setSelectionRange(0, SHARE_URL.length);
+            success = document.execCommand('copy');
+            ta.remove();
+        } catch (e) {}
+    }
+    return success;
+}
+
+shareBtn.addEventListener('click', async () => {
+    const s = getStats();
+    s.hasShared = true;
+    s.shareCount = (s.shareCount || 0) + 1;
+    saveStats(s);
+    checkAchievements();
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: 'HatoRadio', text: 'Слушай радио на HatoRadio!', url: SHARE_URL });
+            return;
+        } catch (e) {
+            if (e && e.name === 'AbortError') { openShareModal(); return; }
+        }
+    }
+    const copied = await copyShareUrl();
+    if (copied) showToast('🔗 ' + I18N[currentLang].shareCopied);
+    else openShareModal();
+});
+
+document.getElementById('shareCopyBtn').addEventListener('click', async () => {
+    const copyBtn = document.getElementById('shareCopyBtn');
+    copyBtn.dataset.loading = '1';
+    copyBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ...';
+    const ok = await copyShareUrl();
+    if (ok) {
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> ' + I18N[currentLang].shareCopiedBtn;
+        showToast('🔗 ' + I18N[currentLang].shareCopied);
+        setTimeout(() => {
+            closeShareModal();
+            delete copyBtn.dataset.loading;
+            copyBtn.innerHTML = '<i class="fas fa-copy"></i> ' + I18N[currentLang].shareCopyBtn;
+        }, 900);
+    } else {
+        delete copyBtn.dataset.loading;
+        copyBtn.innerHTML = '<i class="fas fa-copy"></i> ' + I18N[currentLang].shareCopyBtn;
+        showToast('⚠️ ' + I18N[currentLang].shareManual);
+        const input = document.getElementById('shareUrlInput');
+        if (input) { input.focus(); input.select(); }
+    }
+});
+
+document.getElementById('shareModal').addEventListener('click', function(e) {
+    if (e.target === document.getElementById('shareModal')) closeShareModal();
+});
+
+// ==================== PLAYBACK ====================
+bpPlayBtn.addEventListener('click', function() {
+    ensureAudioContext();
+    if (inlineAudio.paused) inlineAudio.play().catch(function(e) {});
+    else inlineAudio.pause();
+});
+
+bpPrevBtn.addEventListener('click', function() {
+    const idx = STATIONS.findIndex(s => s.id === activeStationId);
+    const prevIdx = idx === -1 ? 0 : (idx - 1 + STATIONS.length) % STATIONS.length;
+    selectStation(STATIONS[prevIdx]);
+});
+
+bpNextBtn.addEventListener('click', function() {
+    const idx = STATIONS.findIndex(s => s.id === activeStationId);
+    const nextIdx = idx === -1 ? 0 : (idx + 1) % STATIONS.length;
+    selectStation(STATIONS[nextIdx]);
+});
+
+inlineAudio.addEventListener('play', function() {
+    bpPlayBtn.innerHTML = '<i class="fas fa-pause"></i>';
+    bpStationLabel.classList.add('playing');
+});
+inlineAudio.addEventListener('pause', function() {
+    bpPlayBtn.innerHTML = '<i class="fas fa-play"></i>';
+    bpStationLabel.classList.remove('playing');
+});
+
+bpVolumeSlider.addEventListener('input', function(e) {
+    ensureAudioContext();
+    setVolume(sliderToVolume(e.target.value));
+    bpMute.className = (currentVolume === 0 || isMuted) ? 'fas fa-volume-mute' : 'fas fa-volume-down';
+});
+
+bpMute.addEventListener('click', function() {
+    isMuted = !isMuted;
+    setVolume(currentVolume);
+    bpMute.className = (isMuted || currentVolume === 0) ? 'fas fa-volume-mute' : 'fas fa-volume-down';
+});
+
+function playStream(station) {
+    inlineAudio.src = station.stream;
+    updateMediaSession(station);
+    if (gainNode && audioCtx) {
+        gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(isMuted ? 0 : currentVolume, audioCtx.currentTime);
+    } else {
+        inlineAudio.volume = isMuted ? 0 : currentVolume;
+    }
+    inlineAudio.play().catch(e => console.warn('Play failed', e));
+}
+
+function selectStation(station) {
+    if (activeStationId === station.id && !bottomPlayer.classList.contains('hidden')) {
+        if (inlineAudio.paused) { ensureAudioContext(); inlineAudio.play().catch(() => {}); }
+        else inlineAudio.pause();
+        return;
+    }
+    ensureAudioContext();
+    activeStationId = station.id;
+    sessionSwitches++;
+    document.querySelectorAll('.card').forEach(card => {
+        card.classList.toggle('active', card.dataset.id === station.id);
+    });
+    bpStationName.textContent = station[currentLang] || station.id;
+    bottomPlayer.classList.remove('hidden');
+    playStream(station);
+    recordPlay(station.id);
+    checkAchievements();
+}
+
+function renderStations() {
+    const query = currentSearch.toLowerCase().trim();
+    const t = I18N[currentLang];
+    var filtered = STATIONS;
+
+    if (currentTab === 'favorites') {
+        filtered = filtered.filter(s => favorites.includes(s.id));
+    }
+    if (query) {
+        filtered = filtered.filter(s => {
+            const names = [s.ru, s.en, s.hy, s.id].join(' ').toLowerCase();
+            return names.includes(query);
+        });
+    }
+
+    if (filtered.length === 0) {
+        let msg = t.noRes;
+        if (currentTab === 'favorites' && !query) msg = t.noFav;
+        grid.innerHTML = '<div class="empty-message">' + msg + '</div>';
+        return;
+    }
+
+    grid.innerHTML = '';
+    filtered.forEach(function(station) {
+        const card = document.createElement('div');
+        card.className = 'card' + (activeStationId === station.id ? ' active' : '');
+        card.dataset.id = station.id;
+        const isFav = favorites.includes(station.id);
+
+        const iconHTML = station.logo
+            ? '<div class="card-icon-wrap"><img src="' + station.logo + '" alt="" loading="lazy" onerror="this.parentNode.innerHTML=\'<span class=\\\'emoji\\\'>' + station.icon + '</span>\'"></div>'
+            : '<div class="card-icon-wrap"><span class="emoji">' + station.icon + '</span></div>';
+
+        card.innerHTML =
+            '<button class="fav-btn ' + (isFav ? 'active' : '') + '" onclick="toggleFavorite(\'' + station.id + '\', event)" title="' + (isFav ? 'Убрать из избранного' : 'В избранное') + '">' + (isFav ? '❤️' : '🤍') + '</button>' +
+            iconHTML +
+            '<div class="name">' + (station[currentLang] || station.id) + '</div>';
+
+        card.addEventListener('click', function() { selectStation(station); });
+        grid.appendChild(card);
+    });
+}
+
+searchInput.addEventListener('input', function(e) {
+    currentSearch = e.target.value;
+    if (currentSearch.trim().length > 0) {
+        searchedThisSession = true;
+        checkAchievements();
+    }
+    renderStations();
+});
+
+// ==================== FULLSCREEN ====================
+fullscreenBtn.addEventListener('click', function() {
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (req) {
+        const result = req.call(el);
+        if (result && result.catch) result.catch(function() { openStandaloneWindow(); });
+    } else {
+        openStandaloneWindow();
+    }
+});
+
+function openStandaloneWindow() {
+    const win = window.open('about:blank', '_blank');
+    if (!win) { showToast('⚠️ Разрешите всплывающие окна'); return; }
+    if (activeStationId) {
+        try { localStorage.setItem('hato_standalone_station', activeStationId); } catch(e) {}
+    }
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    setTimeout(function() {
+        try {
+            const r = win.document.documentElement.requestFullscreen();
+            if (r && r.catch) r.catch(function(){});
+        } catch(e) {}
+    }, 500);
+}
+
+// ==================== STANDALONE MODE ====================
+if (window.opener) {
+    document.body.classList.add('standalone-mode');
+    setTimeout(function() {
+        try {
+            const sid = localStorage.getItem('hato_standalone_station');
+            if (!sid) return;
+            const st = STATIONS.find(s => s.id === sid);
+            if (!st) return;
+            activeStationId = st.id;
+            document.querySelectorAll('.card').forEach(card => {
+                card.classList.toggle('active', card.dataset.id === st.id);
+            });
+            bpStationName.textContent = st[currentLang] || st.id;
+            bottomPlayer.classList.remove('hidden');
+            ensureAudioContext();
+            inlineAudio.src = st.stream;
+            if (gainNode && audioCtx) {
+                gainNode.gain.setValueAtTime(isMuted ? 0 : currentVolume, audioCtx.currentTime);
+            } else {
+                inlineAudio.volume = isMuted ? 0 : currentVolume;
+            }
+            inlineAudio.play().catch(() => {});
+            updateMediaSession(st);
+        } catch(e) {}
+    }, 400);
+}
+
+// ==================== DEEP-LINK ====================
+(function handleDeepLink() {
+    const params = new URLSearchParams(location.search);
+    const stationId = params.get('station');
+    if (!stationId) return;
+    const st = STATIONS.find(s => s.id === stationId);
+    if (!st) return;
+    activeStationId = st.id;
+    bpStationName.textContent = st[currentLang] || st.id;
+    bottomPlayer.classList.remove('hidden');
+    document.querySelectorAll('.card').forEach(card => {
+        card.classList.toggle('active', card.dataset.id === st.id);
+    });
+    updateMediaSession(st);
+    setTimeout(() => {
+        ensureAudioContext();
+        inlineAudio.src = st.stream;
+        if (gainNode && audioCtx) {
+            gainNode.gain.setValueAtTime(isMuted ? 0 : currentVolume, audioCtx.currentTime);
+        } else {
+            inlineAudio.volume = isMuted ? 0 : currentVolume;
+        }
+        inlineAudio.play().catch(() => {});
+    }, 400);
+})();
+
+// ==================== INIT ====================
+renderThemeGrid();
+applyLanguage();
+renderStations();
+setInterval(() => { checkAchievements(); }, 15000);
+
+console.log('🎵 HatoRadio загружен. Firebase подключается...');
+</script>
+
+</body>
+</html>
