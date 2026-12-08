@@ -959,4 +959,45 @@ document.querySelectorAll('.eq-preset-btn').forEach(btn=>{ btn.addEventListener(
 ['eqLow','eqMid','eqHigh'].forEach(id=>{ document.getElementById(id).addEventListener('input', ()=>{ ensureAudio(); applyEQ(+document.getElementById('eqLow').value, +document.getElementById('eqMid').value, +document.getElementById('eqHigh').value, true); document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); }); });
 
 function applyEQ(lo,mid,hi,fromUser){
-  if(!eqFilters
+  if(!eqFilters.length) return; eqFilters[0].gain.value = lo; eqFilters[1].gain.value = mid; eqFilters[2].gain.value = hi;
+  document.getElementById('eqLowVal').textContent = lo+' dB'; document.getElementById('eqMidVal').textContent = mid+' dB'; document.getElementById('eqHighVal').textContent = hi+' dB';
+  if(fromUser && currentUser && userProfile){ userProfile.eqUsed = true; doSync(); checkAchievements(); }
+}
+
+function setLang(l,ev){ if(ev) ev.stopPropagation(); currentLang = l; try{ localStorage.setItem('hato_lang',l); }catch(e){} document.getElementById('langBtn').textContent = l==='ru'?'🇷🇺':l==='en'?'🇬🇧':'🇦🇲'; document.getElementById('langMenu').classList.remove('active'); renderStations(); if(currentUser && userProfile){ userProfile.langsUsed = userProfile.langsUsed||[]; if(!userProfile.langsUsed.includes(l)) userProfile.langsUsed.push(l); checkAchievements(); doSync(); } }
+
+document.getElementById('searchInput').addEventListener('input', (e)=>{ currentSearch = e.target.value; if(currentSearch.trim()){ searchedThisSession = true; checkAchievements(); } renderStations(); });
+document.getElementById('langBtn').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('active'); });
+document.addEventListener('click', ()=>{ document.getElementById('langMenu').classList.remove('active'); document.getElementById('sleepMenu').classList.remove('active'); });
+
+document.getElementById('authBtn').addEventListener('click', ()=>{ openModal('authModal'); switchAuthTab('login'); });
+document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+document.getElementById('statsBtn').addEventListener('click', openStatsModal);
+document.getElementById('adminBtn').addEventListener('click', openAdmin);
+document.getElementById('settingsBtn').addEventListener('click', ()=>{ renderThemeGrid(); openModal('settingsModal'); });
+document.getElementById('shareBtn').addEventListener('click', ()=>{ document.getElementById('shareUrlInput').value = SHARE_URL; openModal('shareModal'); if(currentUser && userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; checkAchievements(); doSync(); } });
+document.getElementById('fullscreenBtn').addEventListener('click', ()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+function copyShareUrl(){ const inp = document.getElementById('shareUrlInput'); inp.select(); try{ document.execCommand('copy'); showToast('🔗 Скопировано'); }catch(e){} }
+
+document.getElementById('bpPlayBtn').addEventListener('click', ()=>{ const audio = document.getElementById('inlineAudio'); if(!activeStationId) return; if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); });
+document.getElementById('bpPrevBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); const prev = STATIONS[(idx-1+STATIONS.length)%STATIONS.length]; selectStation(prev); });
+document.getElementById('bpNextBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); const next = STATIONS[(idx+1)%STATIONS.length]; selectStation(next); });
+document.getElementById('bpMute').addEventListener('click', ()=>{ isMuted = !isMuted; setVolume(currentVolume); document.getElementById('bpMute').className = isMuted?'fas fa-volume-mute':'fas fa-volume-down'; });
+document.getElementById('bpVolumeSlider').addEventListener('input', (e)=>{ isMuted = false; document.getElementById('bpMute').className = 'fas fa-volume-down'; setVolume(+e.target.value/100); });
+document.getElementById('inlineAudio').addEventListener('play', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
+document.getElementById('inlineAudio').addEventListener('pause', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
+
+const sleepOptions = [15,30,45,60,90,120];
+const sleepMenu = document.getElementById('sleepMenu');
+sleepOptions.forEach(min=>{ const d = document.createElement('div'); d.textContent = min+' мин'; d.onclick = ()=>{ setSleepTimer(min); sleepMenu.classList.remove('active'); }; sleepMenu.appendChild(d); });
+const cancelSleep = document.createElement('div'); cancelSleep.textContent = 'Отмена'; cancelSleep.onclick = ()=>{ clearSleepTimer(); sleepMenu.classList.remove('active'); }; sleepMenu.appendChild(cancelSleep);
+document.getElementById('sleepBtn').addEventListener('click', (e)=>{ e.stopPropagation(); sleepMenu.classList.toggle('active'); });
+function setSleepTimer(minutes){ clearSleepTimer(); sleepTimerEnd = Date.now() + minutes*60000; document.getElementById('sleepBtn').classList.add('sleep-active'); if(currentUser && userProfile){ userProfile.sleepUsed = true; userProfile.sleepCount = (userProfile.sleepCount||0)+1; checkAchievements(); doSync(); } sleepInterval = setInterval(()=>{ const left = sleepTimerEnd - Date.now(); if(left<=0){ clearSleepTimer(); document.getElementById('inlineAudio').pause(); showToast('😴 Таймер сна сработал'); } else { const m = Math.floor(left/60000); const s = Math.floor((left%60000)/1000); const badge = document.getElementById('sleepBtn').querySelector('.sleep-badge'); if(badge) badge.textContent = m+':'+String(s).padStart(2,'0'); } }, 1000); showToast('😴 Таймер: '+minutes+' мин'); }
+function clearSleepTimer(){ if(sleepInterval){ clearInterval(sleepInterval); sleepInterval = null; } sleepTimerEnd = null; document.getElementById('sleepBtn').classList.remove('sleep-active'); const badge = document.getElementById('sleepBtn').querySelector('.sleep-badge'); if(badge) badge.remove(); }
+
+setInterval(()=>{ const d = new Date(); document.getElementById('liveClock').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }, 1000);
+
+renderStations();
+</script>
+</body>
+</html>
