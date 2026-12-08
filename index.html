@@ -451,14 +451,13 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 
 <div id="toastContainer"></div>
 
-<!-- ═══ КРИТИЧЕСКИЙ СКРИПТ: ранняя проверка админа ═══ -->
 <script>
 window.HATO_ADMIN_EMAILS = ['evildenzlo@gmail.com'];
 
 window.applyAdminShield = function(email){
   try {
     const btn = document.getElementById('adminBtn');
-    if(!btn) { console.warn('[HatoRadio] adminBtn не найден в DOM'); return; }
+    if(!btn) return;
     const e = (email||'').toLowerCase();
     const isAdmin = window.HATO_ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(e);
     if(isAdmin){
@@ -470,6 +469,7 @@ window.applyAdminShield = function(email){
     } else {
       btn.classList.add('hidden');
       btn.classList.remove('shield-visible');
+      btn.style.display = '';
       console.log('[HatoRadio] not admin:', email||'(none)');
     }
   } catch(err){ console.error('[HatoRadio] applyAdminShield error', err); }
@@ -504,10 +504,8 @@ window.fbOnValue = onValue; window.fbQuery = query; window.fbOrderByChild = orde
 window.fbUpdatePassword = updatePassword; window.fbUpdateProfile = updateProfile; window.fbSendPasswordResetEmail = sendPasswordResetEmail;
 window.fbSignOut = signOut; window.fbCreateUser = createUserWithEmailAndPassword; window.fbSignIn = signInWithEmailAndPassword;
 
-// ─── РАННЕЕ РАСПОЗНАВАНИЕ АДМИНА: срабатывает СРАЗУ после восстановления сессии ───
 onAuthStateChanged(auth, (user) => {
   window.currentUser = user || null;
-  // Показываем/скрываем щит немедленно, до любых запросов к БД
   if(typeof window.applyAdminShield === 'function'){
     window.applyAdminShield(user ? user.email : '');
   }
@@ -697,7 +695,6 @@ window.addEventListener('auth-changed', async (e) => {
   const userBadge = document.getElementById('userBadge');
   const logoutHeader = document.getElementById('logoutBtnHeader');
   if(user){
-    // ⚠️ ЩИТ УЖЕ показан в первом скрипте (module onAuthStateChanged). Здесь дублируем.
     try { window.applyAdminShield(user.email); } catch(_){}
     try {
       currentUser = user;
@@ -731,13 +728,11 @@ window.addEventListener('auth-changed', async (e) => {
       logoutHeader.classList.remove('hidden');
       updateUserBadge();
 
-      // ещё раз гарантируем щит
       if(isAdmin || isModerator){ window.applyAdminShield(user.email); }
 
       renderStations(); doSync();
     } catch(err) {
       console.error("Auth error:", err);
-      // даже при ошибке — показываем щит главному админу
       if(ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((user.email||'').toLowerCase())){
         window.applyAdminShield(user.email);
         showToast('🛡 Админ (профиль не создан — проверьте правила Firebase)');
@@ -762,7 +757,507 @@ function updateUserBadge(){
   av.innerHTML = avatarHTML(userProfile);
 }
 
-// (далее весь остальной код из предыдущего ответа — без изменений)
-// ⚠️ ВАЖНО: чтобы не раздувать ответ, я оставил только ключевые изменённые блоки.
-// В финальном файле ниже приведён полностью рабочий код, продолжающийся отсюда.
+function getStats(){
+  if(currentUser && userProfile){ return { totalSeconds: userProfile.totalSeconds||0, achievementsCount: userProfile.achievementsCount||0, perStation: userProfile.perStation||{}, perStationTime: userProfile.perStationTime||{}, uniqueStations: Object.keys(userProfile.perStation||{}), totalPlays: userProfile.totalPlays||0, unlocked: userProfile.unlocked||[], activeDays: userProfile.activeDaysCount||0, favoritesCount: favorites.length }; }
+  return getLocalStats();
+}
+
+const ACHIEVEMENTS = [
+  {id:'first_play',icon:'🎵',check:s=>s.totalPlays>=1},{id:'first_theme',icon:'🎨',check:s=>true},{id:'first_favorite',icon:'💖',check:()=>favorites.length>=1},{id:'ten_stations',icon:'🎧',check:s=>(s.uniqueStations||[]).length>=10},{id:'stylish',icon:'🎨',check:s=>(s.themesUsed||[]).length>=5},{id:'sound_engineer',icon:'🎚️',check:s=>s.eqUsed||false},{id:'eq_gourmet',icon:'🎛️',check:s=>(s.eqPresetsUsed||[]).length>=3},{id:'shared',icon:'🔗',check:s=>s.hasShared||false},{id:'sleep_master',icon:'😴',check:s=>s.sleepUsed||false},{id:'search_master',icon:'🔍',check:()=>searchedThisSession},{id:'fifty_stations',icon:'📻',check:s=>(s.uniqueStations||[]).length>=50},{id:'favorites_10',icon:'💝',check:()=>favorites.length>=10},{id:'hour_listen',icon:'⏰',check:s=>s.totalSeconds>=3600},{id:'ten_hours',icon:'⏳',check:s=>s.totalSeconds>=36000},{id:'theme_collector',icon:'🖌️',check:s=>(s.themesUsed||[]).length>=10},{id:'polyglot',icon:'🌍',check:s=>(s.langsUsed||[]).length>=3},{id:'night',icon:'🌙',check:()=>{const h=new Date().getHours();return h>=0&&h<5;}},{id:'early_bird',icon:'🌅',check:()=>{const h=new Date().getHours();return h>=5&&h<8;}},{id:'night_marathon',icon:'🌃',check:s=>(s.nightSeconds||0)>=10800},{id:'dawn_listener',icon:'🌄',check:s=>s.dawnListened||false},{id:'station_hopper',icon:'🦘',check:()=>sessionSwitches>=20},{id:'long_session',icon:'⏱️',check:()=>sessionSeconds>=7200},{id:'all_eq',icon:'🎚️',check:s=>(s.eqPresetsUsed||[]).length>=6},{id:'generous',icon:'🎁',check:s=>(s.shareCount||0)>=3},{id:'days_7',icon:'📅',check:s=>(s.activeDays||0)>=7},{id:'sleep_legend',icon:'💤',check:s=>(s.sleepCount||0)>=10},{id:'share_legend',icon:'📣',check:s=>(s.shareCount||0)>=10},{id:'twenty_hours',icon:'🕐',check:s=>s.totalSeconds>=72000},{id:'favorites_25',icon:'💘',check:()=>favorites.length>=25},{id:'long_haul',icon:'🛣️',check:()=>sessionSeconds>=18000},{id:'theme_master',icon:'🌈',check:s=>(s.themesUsed||[]).length>=22},{id:'night_legend',icon:'🌟',check:s=>(s.nightSeconds||0)>=36000},{id:'achievement_hunter',icon:'🎯',check:s=>(s.unlocked||[]).length>=15},{id:'fifty_hours',icon:'⏲️',check:s=>s.totalSeconds>=180000},{id:'marathon_ultra',icon:'🏃',check:()=>sessionSeconds>=28800},{id:'days_30',icon:'🗓️',check:s=>(s.activeDays||0)>=30},{id:'all_stations',icon:'🌐',check:s=>(s.uniqueStations||[]).length>=STATIONS.length},{id:'achievement_master',icon:'🏅',check:s=>(s.unlocked||[]).length>=30},{id:'hundred_hours',icon:'💎',check:s=>s.totalSeconds>=360000},{id:'completionist',icon:'👑',check:s=>(s.unlocked||[]).length>=ACHIEVEMENTS.length-1}
+];
+
+function checkAchievements(){
+  if(!currentUser || !userProfile) return;
+  const s = getStats(); const unlocked = new Set(s.unlocked||[]); let changed = false;
+  ACHIEVEMENTS.forEach(a=>{ if(!unlocked.has(a.id) && a.check(s)){ unlocked.add(a.id); changed = true; const t = ACH_NAMES[a.id] || ['Достижение', '']; showToast('🏆 ' + a.icon + ' ' + t[0]); } });
+  if(changed){ userProfile.unlocked = Array.from(unlocked); userProfile.achievementsCount = unlocked.size; doSync(); }
+}
+
+function recordPlay(id){ if(!currentUser || !userProfile) return; userProfile.totalPlays = (userProfile.totalPlays||0) + 1; userProfile.perStation = userProfile.perStation||{}; userProfile.perStation[id] = (userProfile.perStation[id]||0) + 1; userProfile.uniqueStationsCount = Object.keys(userProfile.perStation).length; checkAchievements(); doSync(); }
+
+function recordTime(seconds){
+  if(!currentUser || !userProfile) return;
+  userProfile.totalSeconds = (userProfile.totalSeconds||0) + seconds;
+  sessionSeconds += seconds;
+  const h = new Date().getHours();
+  if(h>=0 && h<5) userProfile.nightSeconds = (userProfile.nightSeconds||0)+seconds;
+  if(h>=5 && h<8) userProfile.dawnListened = true;
+  if (activeStationId) {
+    if (!userProfile.perStationTime) userProfile.perStationTime = {};
+    userProfile.perStationTime[activeStationId] = (userProfile.perStationTime[activeStationId]||0) + seconds;
+  }
+  const today = new Date().toISOString().split('T')[0];
+  if(!userProfile._days) userProfile._days = {};
+  if(!userProfile._days[today]){ userProfile._days[today] = true; userProfile.activeDaysCount = (userProfile.activeDaysCount||0)+1; }
+  checkAchievements(); doSync();
+}
+
+setInterval(()=>{ if(!document.getElementById('inlineAudio').paused && activeStationId){ recordTime(5); } }, 5000);
+
+let syncScheduled = false;
+function doSync(){
+  if(!currentUser || syncScheduled) return; syncScheduled = true;
+  setTimeout(async ()=>{
+    syncScheduled = false; if(!currentUser) return;
+    try {
+      const data = { totalSeconds: userProfile.totalSeconds||0, achievementsCount: userProfile.achievementsCount||0, totalPlays: userProfile.totalPlays||0, uniqueStationsCount: userProfile.uniqueStationsCount||0, favoritesCount: favorites.length, activeDaysCount: userProfile.activeDaysCount||0, unlocked: userProfile.unlocked||[], perStation: userProfile.perStation||{}, perStationTime: userProfile.perStationTime||{}, favorites: favorites, _days: userProfile._days||{}, nightSeconds: userProfile.nightSeconds||0, dawnListened: userProfile.dawnListened||false, lastUpdated: Date.now() };
+      await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+currentUser.uid), data);
+    } catch(e){ console.warn('Sync error', e); }
+  }, 3000);
+}
+
+function toggleFavorite(id, ev){
+  if(ev) ev.stopPropagation();
+  if(favorites.includes(id)) favorites = favorites.filter(x=>x!==id); else favorites.push(id);
+  try{ localStorage.setItem('hato_favorites', JSON.stringify(favorites)); }catch(e){}
+  if(currentUser && userProfile){ userProfile.favoritesCount = favorites.length; doSync(); checkAchievements(); }
+  renderStations();
+}
+
+function switchTab(tab){ currentTab = tab; document.getElementById('tab-all').classList.toggle('active', tab==='all'); document.getElementById('tab-fav').classList.toggle('active', tab==='favorites'); renderStations(); }
+
+function showToast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.getElementById('toastContainer').appendChild(el); setTimeout(()=>el.classList.add('show'),10); setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300);},3500); }
+
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+
+document.querySelectorAll('.settings-modal').forEach(modal=>{
+  modal.addEventListener('click', (e)=>{
+    if(e.target === modal){ modal.classList.remove('active'); }
+  });
+});
+
+function renderStations(){
+  const grid = document.getElementById('stationsGrid'); const q = currentSearch.toLowerCase().trim(); let list = STATIONS;
+  if(currentTab==='favorites') list = list.filter(s=>favorites.includes(s.id));
+  if(q) list = list.filter(s=>[s.ru,s.en,s.hy,s.id].join(' ').toLowerCase().includes(q));
+  if(list.length===0){ grid.innerHTML = '<div class="empty-message">'+(currentTab==='favorites'?'Нет избранных. Нажмите 🤍 на карточке.':'Станции не найдены.')+'</div>'; return; }
+  grid.innerHTML = '';
+  list.forEach(s=>{
+    const card = document.createElement('div'); card.className = 'card' + (activeStationId===s.id?' active':''); card.dataset.id = s.id;
+    const isFav = favorites.includes(s.id);
+    const iconHTML = s.logo ? '<div class="card-icon-wrap"><img src="'+s.logo+'" loading="lazy" onerror="this.parentNode.innerHTML=\'<span class=&quot;emoji&quot;>'+s.icon+'</span>\'"></div>' : '<div class="card-icon-wrap"><span class="emoji">'+s.icon+'</span></div>';
+    card.innerHTML = '<button class="fav-btn '+(isFav?'active':'')+'" onclick="toggleFavorite(\''+s.id+'\',event)">'+(isFav?'❤️':'🤍')+'</button>' + iconHTML + '<div class="name">'+(s[currentLang]||s.id)+'</div>';
+    card.addEventListener('click', ()=>selectStation(s)); grid.appendChild(card);
+  });
+}
+
+function ensureAudio(){
+  if(webAudioDisabled) return; if(audioCtx) { if(audioCtx.state==='suspended') audioCtx.resume(); return; }
+  try {
+    const audio = document.getElementById('inlineAudio'); audio.setAttribute('crossorigin','anonymous');
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume();
+    audioSource = audioCtx.createMediaElementSource(audio);
+    const low = audioCtx.createBiquadFilter(); low.type='lowshelf'; low.frequency.value=200; low.gain.value=0;
+    const mid = audioCtx.createBiquadFilter(); mid.type='peaking'; mid.frequency.value=1000; mid.Q.value=1; mid.gain.value=0;
+    const high = audioCtx.createBiquadFilter(); high.type='highshelf'; high.frequency.value=5000; high.gain.value=0;
+    gainNode = audioCtx.createGain(); gainNode.gain.value=currentVolume;
+    audioSource.connect(low); low.connect(mid); mid.connect(high); high.connect(gainNode); gainNode.connect(audioCtx.destination);
+    eqFilters = [low,mid,high];
+  } catch(e){ webAudioDisabled = true; try{ document.getElementById('inlineAudio').removeAttribute('crossorigin'); }catch(_){} }
+}
+
+function setVolume(v){
+  currentVolume = v;
+  if(gainNode && audioCtx){ gainNode.gain.cancelScheduledValues(audioCtx.currentTime); gainNode.gain.setTargetAtTime(isMuted?0:v, audioCtx.currentTime, 0.05); }
+  else { document.getElementById('inlineAudio').volume = isMuted?0:v; }
+}
+
+function playStation(s){
+  const audio = document.getElementById('inlineAudio'); audio.src = s.stream;
+  if(gainNode){ gainNode.gain.setValueAtTime(isMuted?0:currentVolume, audioCtx.currentTime); } else { audio.volume = isMuted?0:currentVolume; }
+  audio.play().catch(e=>console.warn('play failed',e));
+  if('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: s[currentLang]||s.id, artist:'HatoRadio', album:'HatoRadio', artwork: s.logo ? [{src:s.logo,sizes:'256x256',type:'image/png'}] : [] }); } catch(e){} }
+}
+
+function selectStation(s){
+  if(activeStationId === s.id){ const audio = document.getElementById('inlineAudio'); if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); return; }
+  ensureAudio(); activeStationId = s.id; sessionSwitches++;
+  document.getElementById('bpStationName').textContent = s[currentLang]||s.id; document.getElementById('bottomPlayer').classList.remove('hidden');
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active', c.dataset.id===s.id));
+  playStation(s); recordPlay(s.id);
+}
+
+function openLeaderboard(){
+  openModal('leaderboardModal'); const content = document.getElementById('leaderboardContent'); content.innerHTML = '<div class="loading">Загрузка...</div>';
+  if(leaderboardUnsubscribe) leaderboardUnsubscribe();
+  const playersRef = window.fbRef(window.fbDb, 'players'); const q = window.fbQuery(playersRef, window.fbOrderByChild('totalSeconds'), window.fbLimitToLast(50));
+  leaderboardUnsubscribe = window.fbOnValue(q, (snap)=>{
+    const players = []; snap.forEach(c=>{ const v = c.val(); if((v.email||v.login) && !v.isBanned) players.push({id:c.key, ...v}); });
+    players.reverse(); renderLeaderboard(players);
+  }, (err)=>{ content.innerHTML = '<div class="loading" style="color:#ff6b6b;">Ошибка: '+err.message+'</div>'; });
+}
+
+function renderLeaderboard(players){
+  const content = document.getElementById('leaderboardContent'); if(players.length===0){ content.innerHTML = '<div class="loading">Пока никого нет. Зарегистрируйтесь!</div>'; return; }
+  const myUid = currentUser ? currentUser.uid : null; let html = '<div style="display:flex;flex-direction:column;gap:8px;">';
+  players.forEach((p,i)=>{
+    const rank = i+1; const medal = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank+'.'; const isMe = p.id===myUid; const name = p.nickname || p.login || 'Аноним';
+    html += '<div class="lb-row'+(isMe?' is-me':'')+'" onclick="openProfileFromLeaderboard(\''+p.id+'\')"><span class="lb-rank">'+medal+'</span><div class="lb-avatar">'+avatarHTML(p)+'</div><span class="lb-name">'+escapeHtml(name)+(isMe?' (ты)':'')+'</span><span class="lb-time">'+formatTime(p.totalSeconds||0)+'</span><span class="lb-ach">🏆 '+(p.achievementsCount||0)+'</span></div>';
+  });
+  html += '</div>'; content.innerHTML = html;
+}
+
+function openProfileFromLeaderboard(uid) {
+  if (currentUser && currentUser.uid === uid) openMyProfile();
+  else openPublicProfile(uid);
+}
+
+function escapeHtml(s){ const d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+
+function formatTime(sec){ sec = Math.floor(sec||0); const h = Math.floor(sec/3600); const m = Math.floor((sec%3600)/60); if(h>0) return h+'ч '+m+'м'; return m+'м '+(sec%60)+'с'; }
+
+function renderTopStations(perStationTime) {
+  const timeData = perStationTime || {};
+  const entries = Object.entries(timeData)
+    .map(([id, sec]) => ({ station: STATIONS.find(s => s.id === id), sec }))
+    .filter(e => e.station && e.sec > 0)
+    .sort((a, b) => b.sec - a.sec)
+    .slice(0, 5);
+  if (entries.length === 0) return '<div style="text-align:center;color:var(--text-muted);padding:15px;font-style:italic;">Пока не слушал(а) ни одной станции</div>';
+  let html = '<div class="top-stations">';
+  entries.forEach((e, i) => {
+    html += '<div class="top-station-row"><span class="rank">' + (i+1) + '</span><span class="name">' + escapeHtml(e.station[currentLang]||e.station.id) + '</span><span class="time">' + formatTime(e.sec) + '</span></div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderFavoriteStats(favsArray) {
+  const list = favsArray || [];
+  const stations = list.map(id => STATIONS.find(s => s.id === id)).filter(Boolean);
+  if (stations.length === 0) return '<div style="text-align:center;color:var(--text-muted);padding:15px;font-style:italic;">Избранных нет</div>';
+  let html = '<div class="fav-mini-grid">';
+  stations.slice(0, 30).forEach(s => {
+    html += '<div class="fav-mini">';
+    if (s.logo) html += '<img src="'+s.logo+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'">';
+    html += '<span class="fav-mini-emoji" style="'+(s.logo?'display:none;':'')+'">'+s.icon+'</span>';
+    html += '<span class="fav-mini-name">'+escapeHtml(s[currentLang]||s.id)+'</span>';
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+async function openMyProfile(){
+  if(!currentUser){ openModal('authModal'); return; }
+  openModal('profileModal'); const content = document.getElementById('myProfileContent'); content.innerHTML = '<div class="loading">Загрузка...</div>';
+  userProfile = await loadProfile(currentUser.uid);
+  if(!userProfile){ content.innerHTML = '<div class="loading">Профиль не найден</div>'; return; }
+  const s = getStats();
+  const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (s.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
+  content.innerHTML = 
+    '<div class="profile-header"><div class="profile-avatar">'+avatarHTML(userProfile)+'</div><div class="profile-info"><h3>'+escapeHtml(userProfile.nickname||userProfile.login||'Без ника')+'</h3><div class="profile-email">'+escapeHtml(userProfile.email||userProfile.login||'')+'</div>'+(userProfile.bio ? '<div class="profile-bio">'+escapeHtml(userProfile.bio)+'</div>' : '')+'</div></div>'+
+    '<div class="profile-stats"><div class="profile-stat"><div class="profile-stat-value">'+formatTime(s.totalSeconds||0)+'</div><div class="profile-stat-label">Прослушано</div></div><div class="profile-stat"><div class="profile-stat-value">'+(s.achievementsCount||0)+'</div><div class="profile-stat-label">Достижений</div></div><div class="profile-stat"><div class="profile-stat-value">'+(s.totalPlays||0)+'</div><div class="profile-stat-label">Запусков</div></div><div class="profile-stat"><div class="profile-stat-value">'+favorites.length+'</div><div class="profile-stat-label">Избранных</div></div></div>'+
+    '<button class="btn-primary" onclick="openEditProfile()"><i class="fas fa-pen"></i> Редактировать профиль</button>'+
+    '<h3>Топ станций по времени</h3>'+ renderTopStations(userProfile.perStationTime) +
+    '<h3>Мои избранные</h3>'+ renderFavoriteStats(favorites) +
+    '<h3>Достижения</h3><div class="achievements-grid">'+achHtml+'</div>';
+}
+
+async function openPublicProfile(uid){
+  if(!currentUser){ showToast('Войдите, чтобы смотреть профили'); openModal('authModal'); return; }
+  openModal('publicProfileModal'); const content = document.getElementById('publicProfileContent'); content.innerHTML = '<div class="loading">Загрузка...</div>';
+  const p = await loadProfile(uid);
+  if(!p){ content.innerHTML = '<div class="loading">Профиль не найден</div>'; return; }
+  const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (p.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
+  content.innerHTML = 
+    '<div class="profile-header"><div class="profile-avatar">'+avatarHTML(p)+'</div><div class="profile-info"><h3>'+escapeHtml(p.nickname||p.login||'Аноним')+'</h3>'+(p.bio ? '<div class="profile-bio">'+escapeHtml(p.bio)+'</div>' : '')+'</div></div>'+
+    '<div class="profile-stats"><div class="profile-stat"><div class="profile-stat-value">'+formatTime(p.totalSeconds||0)+'</div><div class="profile-stat-label">Прослушано</div></div><div class="profile-stat"><div class="profile-stat-value">'+(p.achievementsCount||0)+'</div><div class="profile-stat-label">Достижений</div></div><div class="profile-stat"><div class="profile-stat-value">'+(p.totalPlays||0)+'</div><div class="profile-stat-label">Запусков</div></div><div class="profile-stat"><div class="profile-stat-value">'+(p.favoritesCount||0)+'</div><div class="profile-stat-label">Избранных</div></div></div>'+
+    '<h3>Топ станций по времени</h3>'+ renderTopStations(p.perStationTime) +
+    '<h3>Избранные станции</h3>'+ renderFavoriteStats(p.favorites) +
+    '<h3>Достижения</h3><div class="achievements-grid">'+achHtml+'</div>';
+}
+
+function renderEmojiPicker() {
+  const picker = document.getElementById('emojiPicker'); if (!picker) return; picker.innerHTML = '';
+  const current = userProfile && userProfile.photoURL && !userProfile.photoURL.startsWith('http') ? userProfile.photoURL : null;
+  AVATAR_EMOJIS.forEach(emoji => {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = emoji;
+    if (current === emoji) btn.classList.add('selected');
+    btn.addEventListener('click', () => selectEmoji(emoji)); picker.appendChild(btn);
+  });
+}
+
+async function selectEmoji(emoji) {
+  if (!currentUser || !userProfile) return;
+  try {
+    await saveProfileField(currentUser.uid, 'photoURL', emoji);
+    userProfile.photoURL = emoji;
+    document.getElementById('editAvatarPreview').textContent = emoji;
+    updateUserBadge(); renderEmojiPicker(); showToast('✅ Аватар: ' + emoji);
+  } catch(e) { showToast('❌ ' + e.message); }
+}
+
+function openEditProfile(){
+  closeModal('profileModal'); if(!currentUser || !userProfile) return;
+  document.getElementById('editNickname').value = userProfile.nickname||'';
+  document.getElementById('editBio').value = userProfile.bio||'';
+  document.getElementById('editAvatarPreview').textContent = userProfile.photoURL && !userProfile.photoURL.startsWith('http') ? userProfile.photoURL : '🦊';
+  renderEmojiPicker(); openModal('editProfileModal');
+}
+
+async function saveProfileChanges(){
+  const nick = document.getElementById('editNickname').value.trim(); const bio = document.getElementById('editBio').value.trim();
+  if(!nick){ showToast('⚠️ Никнейм пустой'); return; }
+  if(nick.length > 20){ showToast('⚠️ Никнейм до 20 символов'); return; }
+  try {
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+currentUser.uid), {nickname:nick, bio:bio});
+    userProfile.nickname = nick; userProfile.bio = bio;
+    try { await window.fbUpdateProfile(currentUser, {displayName:nick}); } catch(e){}
+    updateUserBadge(); showToast('✅ Профиль сохранён'); closeModal('editProfileModal');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+
+async function changePassword(){
+  const np = document.getElementById('newPassword').value;
+  if(np.length < 4){ showToast('⚠️ Минимум 4 символа'); return; }
+  try { await window.fbUpdatePassword(currentUser, np); document.getElementById('newPassword').value = ''; showToast('✅ Пароль обновлён'); }
+  catch(e){ if(e.code==='auth/requires-recent-login') showToast('⚠️ Войдите заново и повторите'); else showToast('❌ '+e.message); }
+}
+
+async function openAdmin(){
+  if(!isModerator){ showToast('⛔ Нет доступа'); return; }
+  openModal('adminModal'); await loadAdminUsers();
+}
+
+async function loadAdminUsers(){
+  const content = document.getElementById('adminContent'); content.innerHTML = '<div class="loading">Загрузка...</div>';
+  try {
+    const snap = await window.fbGet(window.fbRef(window.fbDb, 'players'));
+    adminUsersCache = snap.val() || {};
+    renderAdminTable();
+  } catch(e){ content.innerHTML = '<div class="loading" style="color:#ff6b6b;">'+e.message+'</div>'; }
+}
+
+function roleBadge(role){
+  const r = (role||'user').toLowerCase();
+  if(r==='admin') return '<span class="role-badge admin">ADMIN</span>';
+  if(r==='moderator') return '<span class="role-badge moderator">MOD</span>';
+  return '<span class="role-badge user">USER</span>';
+}
+
+function renderAdminTable(){
+  const content = document.getElementById('adminContent');
+  const q = (document.getElementById('adminSearch').value||'').toLowerCase();
+  const all = Object.entries(adminUsersCache).filter(([uid, u])=>{
+    if(!(u.email||u.login)) return false;
+    if(!q) return true;
+    return (u.nickname||'').toLowerCase().includes(q) || (u.login||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q);
+  });
+  if(all.length === 0){ content.innerHTML = '<div class="loading">Нет пользователей</div>'; return; }
+  let html = '<div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Ник</th><th>Логин/Email</th><th>Роль</th><th>Часы</th><th>Ачивки</th><th>Статус</th><th>Действия</th></tr></thead><tbody>';
+  all.forEach(([uid, u])=>{
+    const isBanned = !!u.isBanned;
+    const role = u.role||'user';
+    const canManageRoles = isAdmin;
+    const roleButtons = canManageRoles ? (
+      '<button class="admin-btn moder" onclick="adminSetRole(\''+uid+'\',\'moderator\')">MOD</button>' +
+      '<button class="admin-btn" onclick="adminSetRole(\''+uid+'\',\'admin\')">ADMIN</button>' +
+      '<button class="admin-btn danger" onclick="adminSetRole(\''+uid+'\',\'user\')">USER</button>'
+    ) : '';
+    html += '<tr'+(isBanned?' style="opacity:.5;"':'')+'>'
+      + '<td>'+escapeHtml(u.nickname||'—')+'</td>'
+      + '<td style="font-size:11px;">'+escapeHtml(u.login||emailToLogin(u.email||'')||'—')+'<br><span style="color:var(--text-muted);">'+escapeHtml(u.email||'')+'</span></td>'
+      + '<td>'+roleBadge(role)+'</td>'
+      + '<td>'+((u.totalSeconds||0)/3600).toFixed(1)+' ч</td>'
+      + '<td><span id="achval-'+uid+'">'+(u.achievementsCount||0)+'</span></td>'
+      + '<td>'+(isBanned?'🚫':'✅')+'</td>'
+      + '<td style="white-space:nowrap;">'
+        + '<input class="admin-input" type="number" id="inp-'+uid+'" placeholder="±часы">'
+        + '<button class="admin-btn success" onclick="adminAddHours(\''+uid+'\')">+ч</button>'
+        + '<button class="admin-btn danger" onclick="adminSubHours(\''+uid+'\')">−ч</button>'
+        + '<input class="admin-input" type="number" id="ach-'+uid+'" placeholder="ачивки" style="margin-left:6px;">'
+        + '<button class="admin-btn" onclick="adminSetAch(\''+uid+'\')">=ach</button>'
+        + '<button class="admin-btn success" onclick="adminAddAch(\''+uid+'\',1)">+1🏆</button>'
+        + '<button class="admin-btn danger" onclick="adminAddAch(\''+uid+'\',-1)">−1🏆</button>'
+        + '<button class="admin-btn '+(isBanned?'success':'danger')+'" onclick="adminToggleBan(\''+uid+'\','+(!isBanned)+')">'+(isBanned?'Разблок':'Блок')+'</button>'
+        + roleButtons
+        + '<button class="admin-btn danger" onclick="adminDelete(\''+uid+'\')">✕</button>'
+      + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  content.innerHTML = html;
+}
+
+async function adminAddHours(uid){
+  const h = parseFloat(document.getElementById('inp-'+uid).value);
+  if(!h || isNaN(h)) { showToast('⚠️ Введите число часов'); return; }
+  try {
+    const u = adminUsersCache[uid];
+    const newSec = Math.max(0, (u.totalSeconds||0) + h*3600);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec});
+    adminUsersCache[uid].totalSeconds = newSec;
+    renderAdminTable();
+    showToast('✅ '+h+'ч начислено');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminSubHours(uid){
+  const h = parseFloat(document.getElementById('inp-'+uid).value);
+  if(!h || isNaN(h)) { showToast('⚠️ Введите число часов'); return; }
+  try {
+    const u = adminUsersCache[uid];
+    const newSec = Math.max(0, (u.totalSeconds||0) - h*3600);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec});
+    adminUsersCache[uid].totalSeconds = newSec;
+    renderAdminTable();
+    showToast('✅ '+h+'ч списано');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminSetAch(uid){
+  const a = parseInt(document.getElementById('ach-'+uid).value);
+  if(isNaN(a) || a<0 || a>ACHIEVEMENTS.length) { showToast('⚠️ Некорректное число'); return; }
+  try {
+    const allIds = ACHIEVEMENTS.map(x=>x.id);
+    const newUnlocked = allIds.slice(0, a);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: a, unlocked: newUnlocked});
+    adminUsersCache[uid].achievementsCount = a;
+    adminUsersCache[uid].unlocked = newUnlocked;
+    renderAdminTable();
+    showToast('✅ Ачивки: '+a);
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminAddAch(uid, delta){
+  try {
+    const u = adminUsersCache[uid];
+    let cur = u.achievementsCount||0;
+    let next = Math.max(0, Math.min(ACHIEVEMENTS.length, cur + delta));
+    const allIds = ACHIEVEMENTS.map(x=>x.id);
+    const newUnlocked = allIds.slice(0, next);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: next, unlocked: newUnlocked});
+    adminUsersCache[uid].achievementsCount = next;
+    adminUsersCache[uid].unlocked = newUnlocked;
+    renderAdminTable();
+    showToast('✅ Ачивки: '+next);
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminToggleBan(uid, ban){
+  try {
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {isBanned:ban});
+    adminUsersCache[uid].isBanned = ban;
+    renderAdminTable();
+    showToast(ban?'🚫 Заблокирован':'✅ Разблокирован');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminSetRole(uid, role){
+  if(!isAdmin){ showToast('⛔ Только админ может менять роли'); return; }
+  try {
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {role: role});
+    adminUsersCache[uid].role = role;
+    renderAdminTable();
+    showToast('✅ Роль: '+role);
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminDelete(uid){
+  if(!confirm('Удалить профиль?')) return;
+  try {
+    await window.fbRemove(window.fbRef(window.fbDb, 'players/'+uid));
+    delete adminUsersCache[uid];
+    renderAdminTable();
+    showToast('🗑️ Удалён');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+
+function openStatsModal(){
+  if(!currentUser){ showToast('🔒 Войдите'); openModal('authModal'); return; }
+  openModal('statsModal'); const content = document.getElementById('statsContent'); const s = getStats();
+  const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (s.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
+  content.innerHTML = '<div class="stats-summary"><div class="stat-card"><div class="stat-value">'+formatTime(s.totalSeconds||0)+'</div><div class="stat-label">Прослушано</div></div><div class="stat-card"><div class="stat-value">'+(s.achievementsCount||0)+'/'+ACHIEVEMENTS.length+'</div><div class="stat-label">Достижений</div></div><div class="stat-card"><div class="stat-value">'+(s.totalPlays||0)+'</div><div class="stat-label">Запусков</div></div><div class="stat-card"><div class="stat-value">'+favorites.length+'</div><div class="stat-label">Избранных</div></div></div><h3>Топ станций по времени</h3>'+ renderTopStations(s.perStationTime) +'<h3>Достижения</h3><div class="achievements-grid">'+achHtml+'</div>';
+}
+
+function renderThemeGrid(){
+  const grid = document.getElementById('themeGrid'); grid.innerHTML = '';
+  THEME_DEFS.forEach(def=>{
+    const btn = document.createElement('button'); btn.className = 'theme-btn'+(currentTheme===def.id?' active':''); btn.onclick = ()=>setTheme(def.id, btn);
+    btn.innerHTML = '<div class="color-preview"><span style="background:'+def.colors[0]+'"></span><span style="background:'+def.colors[1]+'"></span><span style="background:'+def.colors[2]+'"></span></div><div><div style="font-weight:bold;font-family:var(--font-title);font-size:13px;">'+(THEME_NAMES[def.key]?THEME_NAMES[def.key][0]:def.key)+'</div><div style="font-size:11px;opacity:.7">'+(THEME_NAMES[def.key]?THEME_NAMES[def.key][1]:'')+'</div></div>';
+    grid.appendChild(btn);
+  });
+}
+
+async function setTheme(t, btn){
+  currentTheme = t; document.body.className = t; document.documentElement.className = t;
+  try{ localStorage.setItem('hato_theme', t); }catch(e){}
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
+  if(currentUser && userProfile){
+    userProfile.theme = t;
+    userProfile.themesUsed = userProfile.themesUsed||[]; if(!userProfile.themesUsed.includes(t)) userProfile.themesUsed.push(t);
+    try { await saveProfileField(currentUser.uid, 'theme', t); } catch(e){}
+    checkAchievements(); doSync();
+  }
+}
+
+document.querySelectorAll('.eq-preset-btn').forEach(btn=>{ btn.addEventListener('click', ()=>{ ensureAudio(); const p = EQ_PRESETS[btn.dataset.preset]; if(!p) return; document.getElementById('eqLow').value = p[0]; document.getElementById('eqMid').value = p[1]; document.getElementById('eqHigh').value = p[2]; applyEQ(p[0],p[1],p[2],true); document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }); });
+['eqLow','eqMid','eqHigh'].forEach(id=>{ document.getElementById(id).addEventListener('input', ()=>{ ensureAudio(); applyEQ(+document.getElementById('eqLow').value, +document.getElementById('eqMid').value, +document.getElementById('eqHigh').value, true); document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); }); });
+
+function applyEQ(lo,mid,hi,fromUser){
+  if(!eqFilters.length) return; eqFilters[0].gain.value = lo; eqFilters[1].gain.value = mid; eqFilters[2].gain.value = hi;
+  document.getElementById('eqLowVal').textContent = lo+' dB'; document.getElementById('eqMidVal').textContent = mid+' dB'; document.getElementById('eqHighVal').textContent = hi+' dB';
+  if(fromUser && currentUser && userProfile){ userProfile.eqUsed = true; doSync(); checkAchievements(); }
+}
+
+function setLang(l,ev){ if(ev) ev.stopPropagation(); currentLang = l; try{ localStorage.setItem('hato_lang',l); }catch(e){} document.getElementById('langBtn').textContent = l==='ru'?'🇷🇺':l==='en'?'🇬🇧':'🇦🇲'; document.getElementById('langMenu').classList.remove('active'); renderStations(); if(currentUser && userProfile){ userProfile.langsUsed = userProfile.langsUsed||[]; if(!userProfile.langsUsed.includes(l)) userProfile.langsUsed.push(l); checkAchievements(); doSync(); } }
+
+document.getElementById('searchInput').addEventListener('input', (e)=>{ currentSearch = e.target.value; if(currentSearch.trim()){ searchedThisSession = true; checkAchievements(); } renderStations(); });
+document.getElementById('langBtn').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('active'); });
+document.addEventListener('click', ()=>{ const lm = document.getElementById('langMenu'); if(lm) lm.classList.remove('active'); const sm = document.getElementById('sleepMenu'); if(sm) sm.classList.remove('active'); });
+
+document.getElementById('authBtn').addEventListener('click', ()=>{ openModal('authModal'); switchAuthTab('login'); });
+document.getElementById('logoutBtnHeader').addEventListener('click', ()=>{ logout(); });
+document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+document.getElementById('statsBtn').addEventListener('click', openStatsModal);
+document.getElementById('adminBtn').addEventListener('click', openAdmin);
+document.getElementById('settingsBtn').addEventListener('click', ()=>{ renderThemeGrid(); openModal('settingsModal'); });
+document.getElementById('shareBtn').addEventListener('click', ()=>{ document.getElementById('shareUrlInput').value = SHARE_URL; openModal('shareModal'); if(currentUser && userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; checkAchievements(); doSync(); } });
+
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+function updateFullscreenIcon(){
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+  fullscreenBtn.innerHTML = isFs ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+}
+fullscreenBtn.addEventListener('click', async ()=>{
+  try {
+    const doc = document;
+    const el = doc.documentElement;
+    const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+    if(!isFs){
+      if(el.requestFullscreen) await el.requestFullscreen();
+      else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if(el.mozRequestFullScreen) el.mozRequestFullScreen();
+      else if(el.msRequestFullscreen) el.msRequestFullscreen();
+    } else {
+      if(doc.exitFullscreen) await doc.exitFullscreen();
+      else if(doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      else if(doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+      else if(doc.msExitFullscreen) doc.msExitFullscreen();
+    }
+    updateFullscreenIcon();
+  } catch(e){ showToast('⚠️ Полный экран: ' + e.message); }
+});
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
+  document.addEventListener(ev, updateFullscreenIcon);
+});
+
+function copyShareUrl(){ const inp = document.getElementById('shareUrlInput'); inp.select(); try{ document.execCommand('copy'); showToast('🔗 Скопировано'); }catch(e){} }
+
+document.getElementById('bpPlayBtn').addEventListener('click', ()=>{ const audio = document.getElementById('inlineAudio'); if(!activeStationId) return; if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); });
+document.getElementById('bpPrevBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); const prev = STATIONS[(idx-1+STATIONS.length)%STATIONS.length]; selectStation(prev); });
+document.getElementById('bpNextBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); const next = STATIONS[(idx+1)%STATIONS.length]; selectStation(next); });
+document.getElementById('bpMute').addEventListener('click', ()=>{ isMuted = !isMuted; setVolume(currentVolume); document.getElementById('bpMute').className = isMuted?'fas fa-volume-mute':'fas fa-volume-down'; });
+document.getElementById('bpVolumeSlider').addEventListener('input', (e)=>{ isMuted = false; document.getElementById('bpMute').className = 'fas fa-volume-down'; setVolume(+e.target.value/100); });
+document.getElementById('inlineAudio').addEventListener('play', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
+document.getElementById('inlineAudio').addEventListener('pause', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
+
+const sleepOptions = [15,30,45,60,90,120];
+const sleepMenu = document.getElementById('sleepMenu');
+sleepOptions.forEach(min=>{ const d = document.createElement('div'); d.textContent = min+' мин'; d.onclick = ()=>{ setSleepTimer(min); sleepMenu.classList.remove('active'); }; sleepMenu.appendChild(d); });
+const cancelSleep = document.createElement('div'); cancelSleep.textContent = 'Отмена'; cancelSleep.onclick = ()=>{ clearSleepTimer(); sleepMenu.classList.remove('active'); }; sleepMenu.appendChild(cancelSleep);
+document.getElementById('sleepBtn').addEventListener('click', (e)=>{ e.stopPropagation(); sleepMenu.classList.toggle('active'); });
+function setSleepTimer(minutes){ clearSleepTimer(); sleepTimerEnd = Date.now() + minutes*60000; document.getElementById('sleepBtn').classList.add('sleep-active'); if(currentUser && userProfile){ userProfile.sleepUsed = true; userProfile.sleepCount = (userProfile.sleepCount||0)+1; checkAchievements(); doSync(); } sleepInterval = setInterval(()=>{ const left = sleepTimerEnd - Date.now(); if(left<=0){ clearSleepTimer(); document.getElementById('inlineAudio').pause(); showToast('😴 Таймер сна сработал'); } else { const m = Math.floor(left/60000); const s = Math.floor((left%60000)/1000); const badge = document.getElementById('sleepBtn').querySelector('.sleep-badge'); if(badge) badge.textContent = m+':'+String(s).padStart(2,'0'); } }, 1000); showToast('😴 Таймер: '+minutes+' мин'); }
+function clearSleepTimer(){ if(sleepInterval){ clearInterval(sleepInterval); sleepInterval = null; } sleepTimerEnd = null; document.getElementById('sleepBtn').classList.remove('sleep-active'); const badge = document.getElementById('sleepBtn').querySelector('.sleep-badge'); if(badge) badge.remove(); }
+
+setInterval(()=>{ const d = new Date(); document.getElementById('liveClock').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }, 1000);
+
+renderStations();
 </script>
+</body>
+</html>
