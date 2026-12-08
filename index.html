@@ -314,17 +314,17 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
     <div class="bp-name" id="bpStationName">—</div>
   </div>
   <div class="bp-controls">
-    <button class="bp-ctrl-btn" id="bpPrevBtn"><i class="fas fa-step-backward"></i></button>
-    <button class="bp-play-btn" id="bpPlayBtn"><i class="fas fa-play"></i></button>
-    <button class="bp-ctrl-btn" id="bpNextBtn"><i class="fas fa-step-forward"></i></button>
+    <button class="bp-ctrl-btn" id="bpPrevBtn" onclick="playPrev()"><i class="fas fa-step-backward"></i></button>
+    <button class="bp-play-btn" id="bpPlayBtn" onclick="togglePlayPause()"><i class="fas fa-play"></i></button>
+    <button class="bp-ctrl-btn" id="bpNextBtn" onclick="playNext()"><i class="fas fa-step-forward"></i></button>
     <div class="sleep-wrap">
       <button class="bp-ctrl-btn" id="sleepBtn"><i class="fas fa-moon"></i></button>
       <div class="sleep-menu" id="sleepMenu"></div>
     </div>
   </div>
   <div class="bp-volume">
-    <i class="fas fa-volume-down" id="bpMute"></i>
-    <input type="range" id="bpVolumeSlider" min="0" max="100" value="15">
+    <i class="fas fa-volume-down" id="bpMute" onclick="toggleMute()"></i>
+    <input type="range" id="bpVolumeSlider" min="0" max="100" value="15" oninput="handleVolumeChange(this.value)">
   </div>
   <!-- .bp-clock removed -->
   <audio id="inlineAudio" preload="none" crossorigin="anonymous"></audio>
@@ -1393,23 +1393,45 @@ function setLang(lang, ev){
   checkAchievements();
 }
 
-const bpPlay = document.getElementById('bpPlayBtn'); const bpAudio = document.getElementById('inlineAudio'); const bpVolume = document.getElementById('bpVolumeSlider');
-bpPlay.addEventListener('click', ()=>{ if(bpAudio.paused){ if(!activeStationId){ selectStation(STATIONS[0]); } else { bpAudio.play().catch(()=>{}); } } else { bpAudio.pause(); } });
-bpAudio.addEventListener('play', ()=>{ bpPlay.innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
-bpAudio.addEventListener('pause', ()=>{ bpPlay.innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
-document.getElementById('bpNextBtn').addEventListener('click', ()=>{ if(!activeStationId) return; const idx = STATIONS.findIndex(s=>s.id===activeStationId); selectStation(STATIONS[(idx+1)%STATIONS.length]); });
-document.getElementById('bpPrevBtn').addEventListener('click', ()=>{ if(!activeStationId) return; const idx = STATIONS.findIndex(s=>s.id===activeStationId); selectStation(STATIONS[(idx-1+STATIONS.length)%STATIONS.length]); });
+// --- Глобальные функции для управления плеером (для работы в standalone-окне) ---
+window.togglePlayPause = function() {
+  const audio = document.getElementById('inlineAudio');
+  if (audio.paused) {
+    if (!activeStationId) { selectStation(STATIONS[0]); }
+    else { audio.play().catch(()=>{}); }
+  } else { audio.pause(); }
+};
 
-bpVolume.addEventListener('input', (e)=>{ setVolume(e.target.value/100); });
-bpVolume.value = Math.round(currentVolume*100);
-document.getElementById('bpMute').addEventListener('click', ()=>{
+window.playNext = function() {
+  if (!activeStationId) return;
+  const idx = STATIONS.findIndex(s => s.id === activeStationId);
+  selectStation(STATIONS[(idx + 1) % STATIONS.length]);
+};
+
+window.playPrev = function() {
+  if (!activeStationId) return;
+  const idx = STATIONS.findIndex(s => s.id === activeStationId);
+  selectStation(STATIONS[(idx - 1 + STATIONS.length) % STATIONS.length]);
+};
+
+window.toggleMute = function() {
   isMuted = !isMuted;
   try { localStorage.setItem('hato_muted', isMuted.toString()); } catch(e){}
   const effectiveVolume = currentVolume * currentVolume;
-  if(gainNode){ gainNode.gain.setTargetAtTime(isMuted?0:effectiveVolume, audioCtx.currentTime, 0.05); } else { bpAudio.volume = isMuted?0:effectiveVolume; }
-  document.getElementById('bpMute').className = isMuted ? 'fas fa-volume-mute' : (currentVolume<0.5?'fas fa-volume-down':'fas fa-volume-up');
-});
-document.getElementById('bpMute').className = isMuted ? 'fas fa-volume-mute' : (currentVolume<0.5?'fas fa-volume-down':'fas fa-volume-up');
+  if (gainNode) { gainNode.gain.setTargetAtTime(isMuted ? 0 : effectiveVolume, audioCtx.currentTime, 0.05); }
+  else { document.getElementById('inlineAudio').volume = isMuted ? 0 : effectiveVolume; }
+  document.getElementById('bpMute').className = isMuted ? 'fas fa-volume-mute' : (currentVolume < 0.5 ? 'fas fa-volume-down' : 'fas fa-volume-up');
+};
+
+window.handleVolumeChange = function(value) {
+  setVolume(value / 100);
+  document.getElementById('bpMute').className = isMuted ? 'fas fa-volume-mute' : (currentVolume < 0.5 ? 'fas fa-volume-down' : 'fas fa-volume-up');
+};
+
+// --- Инициализация элементов плеера ---
+const bpAudio = document.getElementById('inlineAudio');
+bpAudio.addEventListener('play', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
+bpAudio.addEventListener('pause', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
 
 const sleepMenu = document.getElementById('sleepMenu'); const sleepBtn = document.getElementById('sleepBtn');
 const sleepOptions = [{label:'Выкл',min:0},{label:'15 минут',min:15},{label:'30 минут',min:30},{label:'1 час',min:60},{label:'2 часа',min:120}];
