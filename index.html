@@ -291,7 +291,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
     <button class="icon-btn" id="statsBtn" title="Статистика"><i class="fas fa-chart-bar"></i></button>
     <button class="icon-btn hidden" id="adminBtn" title="Админка"><i class="fas fa-shield-halved"></i></button>
     <button class="icon-btn" id="settingsBtn" title="Настройки"><i class="fas fa-sliders-h"></i></button>
-    <button class="icon-btn hide-in-standalone" id="fullscreenBtn" title="На весь экран"><i class="fas fa-expand"></i></button>
+    <button class="icon-btn hide-in-standalone" id="fullscreenBtn" title="На весь экран" onclick="openInBlankWindow()"><i class="fas fa-expand"></i></button>
     <button class="icon-btn close-standalone-btn" onclick="window.close()" title="Закрыть"><i class="fas fa-times"></i></button>
     <div class="user-badge hidden" id="userBadge" onclick="openMyProfile()">
       <div class="user-avatar" id="userAvatar">?</div>
@@ -452,45 +452,147 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 <div id="toastContainer"></div>
 
 <script>
-(function(){
-  // === about:blank breakout ===
-  try {
-    if (window.self !== window.top) {
-      var w = window.open('about:blank', '_blank');
-      if (w) {
-        var html = '<!DOCTYPE html>' + document.documentElement.outerHTML;
-        w.document.open();
-        w.document.write(html);
-        w.document.close();
-        try { w.focus(); } catch(e){}
-        console.log('[HatoRadio] Opened in about:blank window');
+/* ============================================================
+   HatoRadio — Standalone / Fullscreen via about:blank
+   Работает из iframe Google Sites и из обычной страницы.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function markStandaloneIfNeeded() {
+    try {
+      var isStandalone =
+        window.name === 'hato_standalone' ||
+        (window.opener && window.opener !== window) ||
+        /about:blank/i.test(location.href);
+      if (isStandalone) {
+        document.body.classList.add('standalone-mode');
+        document.body.setAttribute('data-standalone', '1');
+        document.documentElement.setAttribute('data-standalone', '1');
+        console.log('[HatoRadio] Standalone mode active');
+      }
+    } catch (e) {}
+  }
+
+  function buildStandaloneHTML() {
+    var clone = document.documentElement.cloneNode(true);
+    var fsBtn = clone.querySelector('#fullscreenBtn');
+    if (fsBtn) fsBtn.remove();
+    var bodyEl = clone.querySelector('body');
+    if (bodyEl) {
+      bodyEl.classList.add('standalone-mode');
+      bodyEl.setAttribute('data-standalone', '1');
+    }
+    return '<!DOCTYPE html>' + clone.outerHTML;
+  }
+
+  window.openInBlankWindow = function () {
+    if (document.body.classList.contains('standalone-mode')) {
+      try {
+        if (window.moveTo && window.resizeTo && window.screen) {
+          window.moveTo(0, 0);
+          window.resizeTo(window.screen.availWidth, window.screen.availHeight);
+        }
+        window.focus();
+      } catch (e) {}
+      return;
+    }
+
+    var html = buildStandaloneHTML();
+    var win = null;
+
+    try {
+      win = window.open(
+        'about:blank',
+        'hato_standalone',
+        'width=' + screen.availWidth + ',height=' + screen.availHeight + ',menubar=no,toolbar=no,location=no,status=no'
+      );
+    } catch (e) {
+      console.warn('[HatoRadio] window.open threw:', e);
+    }
+
+    if (win && win.document) {
+      try {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        setTimeout(function () {
+          try {
+            win.moveTo(0, 0);
+            win.resizeTo(screen.availWidth, screen.availHeight);
+            win.focus();
+          } catch (e) {}
+        }, 300);
+        console.log('[HatoRadio] Opened standalone about:blank window');
+        return;
+      } catch (e) {
+        console.error('[HatoRadio] document.write failed:', e);
+        try { win.close(); } catch (_) {}
       }
     }
-  } catch(e) { console.warn('[HatoRadio] about:blank failed:', e); }
-})();
 
-window.HATO_ADMIN_EMAILS = ['evildenzlo@gmail.com'];
-
-window.applyAdminShield = function(email){
-  try {
-    const btn = document.getElementById('adminBtn');
-    if(!btn) return;
-    const e = (email||'').toLowerCase();
-    const isAdmin = window.HATO_ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(e);
-    if(isAdmin){
-      btn.classList.remove('hidden');
-      btn.classList.add('shield-visible');
-      btn.style.display = 'flex';
-      btn.title = 'Админка (ADMIN: '+email+')';
-      console.log('[HatoRadio] admin detected:', email);
-    } else {
-      btn.classList.add('hidden');
-      btn.classList.remove('shield-visible');
-      btn.style.display = '';
-      console.log('[HatoRadio] not admin:', email||'(none)');
+    console.warn('[HatoRadio] Popup blocked, falling back to Fullscreen API');
+    try {
+      var el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().then(function () {
+          document.body.classList.add('standalone-mode');
+          document.body.setAttribute('data-standalone', '1');
+          var fsBtn = document.getElementById('fullscreenBtn');
+          if (fsBtn) fsBtn.style.display = 'none';
+        }).catch(function (err) {
+          alert('Не удалось открыть полноэкранный режим.\nРазрешите всплывающие окна для этого сайта.\n\n' + err.message);
+        });
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+        document.body.classList.add('standalone-mode');
+      } else {
+        alert('Ваш браузер не поддерживает полноэкранный режим. Разрешите всплывающие окна для этого сайта.');
+      }
+    } catch (e) {
+      alert('Не удалось открыть полноэкранный режим: ' + e.message);
     }
-  } catch(err){ console.error('[HatoRadio] applyAdminShield error', err); }
-};
+  };
+
+  function onFullscreenChange() {
+    var isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    var fsBtn = document.getElementById('fullscreenBtn');
+    if (!isFs) {
+      document.body.classList.remove('standalone-mode');
+      document.body.removeAttribute('data-standalone');
+      if (fsBtn) fsBtn.style.display = '';
+    }
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', markStandaloneIfNeeded);
+  } else {
+    markStandaloneIfNeeded();
+  }
+
+  window.HATO_ADMIN_EMAILS = ['evildenzlo@gmail.com'];
+
+  window.applyAdminShield = function (email) {
+    try {
+      var btn = document.getElementById('adminBtn');
+      if (!btn) return;
+      var e = (email || '').toLowerCase();
+      var isAdmin = window.HATO_ADMIN_EMAILS.map(function (x) { return x.toLowerCase(); }).indexOf(e) !== -1;
+      if (isAdmin) {
+        btn.classList.remove('hidden');
+        btn.classList.add('shield-visible');
+        btn.style.display = 'flex';
+        btn.title = 'Админка (ADMIN: ' + email + ')';
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('shield-visible');
+        btn.style.display = '';
+      }
+    } catch (err) { console.error('[HatoRadio] applyAdminShield error', err); }
+  };
+})();
 </script>
 
 <script type="module">
@@ -523,7 +625,7 @@ window.fbSignOut = signOut; window.fbCreateUser = createUserWithEmailAndPassword
 
 onAuthStateChanged(auth, (user) => {
   window.currentUser = user || null;
-  if(typeof window.applyAdminShield === 'function'){
+  if (typeof window.applyAdminShield === 'function') {
     window.applyAdminShield(user ? user.email : '');
   }
   window.dispatchEvent(new CustomEvent('auth-changed', { detail: user }));
@@ -1077,204 +1179,232 @@ function renderAdminTable(){
       + '<td>'+escapeHtml(u.nickname||'—')+'</td>'
       + '<td style="font-size:11px;">'+escapeHtml(u.login||emailToLogin(u.email||'')||'—')+'<br><span style="color:var(--text-muted);">'+escapeHtml(u.email||'')+'</span></td>'
       + '<td>'+roleBadge(role)+'</td>'
-      + '<td>'+((u.totalSeconds||0)/3600).toFixed(1)+' ч</td>'
-      + '<td><span id="achval-'+uid+'">'+(u.achievementsCount||0)+'</span></td>'
-      + '<td>'+(isBanned?'🚫':'✅')+'</td>'
-      + '<td style="white-space:nowrap;">'
-        + '<input class="admin-input" type="number" id="inp-'+uid+'" placeholder="±часы">'
-        + '<button class="admin-btn success" onclick="adminAddHours(\''+uid+'\')">+ч</button>'
-        + '<button class="admin-btn danger" onclick="adminSubHours(\''+uid+'\')">−ч</button>'
-        + '<input class="admin-input" type="number" id="ach-'+uid+'" placeholder="ачивки" style="margin-left:6px;">'
-        + '<button class="admin-btn" onclick="adminSetAch(\''+uid+'\')">=ach</button>'
-        + '<button class="admin-btn success" onclick="adminAddAch(\''+uid+'\',1)">+1🏆</button>'
-        + '<button class="admin-btn danger" onclick="adminAddAch(\''+uid+'\',-1)">−1🏆</button>'
-        + '<button class="admin-btn '+(isBanned?'success':'danger')+'" onclick="adminToggleBan(\''+uid+'\','+(!isBanned)+')">'+(isBanned?'Разблок':'Блок')+'</button>'
-        + roleButtons
-        + '<button class="admin-btn danger" onclick="adminDelete(\''+uid+'\')">✕</button>'
-      + '</td></tr>';
+      + '<td>'+(Math.round((u.totalSeconds||0)/360)/10)+'</td>'
+      + '<td>'+(u.achievementsCount||0)+'</td>'
+      + '<td>'+(isBanned?'<span style="color:#e74c3c;">ЗАБАНЕН</span>':'<span style="color:#27ae60;">Активен</span>')+'</td>'
+      + '<td>'+roleButtons+'<button class="admin-btn '+(isBanned?'success':'danger')+'" onclick="adminToggleBan(\''+uid+'\','+(!isBanned)+')">'+(isBanned?'Разбан':'Бан')+'</button></td>'
+      + '</tr>';
   });
   html += '</tbody></table></div>';
   content.innerHTML = html;
 }
 
-async function adminAddHours(uid){
-  const h = parseFloat(document.getElementById('inp-'+uid).value);
-  if(!h || isNaN(h)) { showToast('⚠️ Введите число часов'); return; }
-  try {
-    const u = adminUsersCache[uid];
-    const newSec = Math.max(0, (u.totalSeconds||0) + h*3600);
-    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec});
-    adminUsersCache[uid].totalSeconds = newSec;
-    renderAdminTable();
-    showToast('✅ '+h+'ч начислено');
-  } catch(e){ showToast('❌ '+e.message); }
-}
-async function adminSubHours(uid){
-  const h = parseFloat(document.getElementById('inp-'+uid).value);
-  if(!h || isNaN(h)) { showToast('⚠️ Введите число часов'); return; }
-  try {
-    const u = adminUsersCache[uid];
-    const newSec = Math.max(0, (u.totalSeconds||0) - h*3600);
-    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec});
-    adminUsersCache[uid].totalSeconds = newSec;
-    renderAdminTable();
-    showToast('✅ '+h+'ч списано');
-  } catch(e){ showToast('❌ '+e.message); }
-}
-async function adminSetAch(uid){
-  const a = parseInt(document.getElementById('ach-'+uid).value);
-  if(isNaN(a) || a<0 || a>ACHIEVEMENTS.length) { showToast('⚠️ Некорректное число'); return; }
-  try {
-    const allIds = ACHIEVEMENTS.map(x=>x.id);
-    const newUnlocked = allIds.slice(0, a);
-    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: a, unlocked: newUnlocked});
-    adminUsersCache[uid].achievementsCount = a;
-    adminUsersCache[uid].unlocked = newUnlocked;
-    renderAdminTable();
-    showToast('✅ Ачивки: '+a);
-  } catch(e){ showToast('❌ '+e.message); }
-}
-async function adminAddAch(uid, delta){
-  try {
-    const u = adminUsersCache[uid];
-    let cur = u.achievementsCount||0;
-    let next = Math.max(0, Math.min(ACHIEVEMENTS.length, cur + delta));
-    const allIds = ACHIEVEMENTS.map(x=>x.id);
-    const newUnlocked = allIds.slice(0, next);
-    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: next, unlocked: newUnlocked});
-    adminUsersCache[uid].achievementsCount = next;
-    adminUsersCache[uid].unlocked = newUnlocked;
-    renderAdminTable();
-    showToast('✅ Ачивки: '+next);
-  } catch(e){ showToast('❌ '+e.message); }
-}
-async function adminToggleBan(uid, ban){
-  try {
-    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {isBanned:ban});
-    adminUsersCache[uid].isBanned = ban;
-    renderAdminTable();
-    showToast(ban?'🚫 Заблокирован':'✅ Разблокирован');
-  } catch(e){ showToast('❌ '+e.message); }
-}
 async function adminSetRole(uid, role){
-  if(!isAdmin){ showToast('⛔ Только админ может менять роли'); return; }
   try {
-    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {role: role});
-    adminUsersCache[uid].role = role;
-    renderAdminTable();
-    showToast('✅ Роль: '+role);
-  } catch(e){ showToast('❌ '+e.message); }
-}
-async function adminDelete(uid){
-  if(!confirm('Удалить профиль?')) return;
-  try {
-    await window.fbRemove(window.fbRef(window.fbDb, 'players/'+uid));
-    delete adminUsersCache[uid];
-    renderAdminTable();
-    showToast('🗑️ Удалён');
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {role:role});
+    adminUsersCache[uid].role = role; renderAdminTable(); showToast('✅ Роль обновлена');
   } catch(e){ showToast('❌ '+e.message); }
 }
 
-function openStatsModal(){
-  if(!currentUser){ showToast('🔒 Войдите'); openModal('authModal'); return; }
-  openModal('statsModal'); const content = document.getElementById('statsContent'); const s = getStats();
-  const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (s.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
-  content.innerHTML = '<div class="stats-summary"><div class="stat-card"><div class="stat-value">'+formatTime(s.totalSeconds||0)+'</div><div class="stat-label">Прослушано</div></div><div class="stat-card"><div class="stat-value">'+(s.achievementsCount||0)+'/'+ACHIEVEMENTS.length+'</div><div class="stat-label">Достижений</div></div><div class="stat-card"><div class="stat-value">'+(s.totalPlays||0)+'</div><div class="stat-label">Запусков</div></div><div class="stat-card"><div class="stat-value">'+favorites.length+'</div><div class="stat-label">Избранных</div></div></div><h3>Топ станций по времени</h3>'+ renderTopStations(s.perStationTime) +'<h3>Достижения</h3><div class="achievements-grid">'+achHtml+'</div>';
+async function adminToggleBan(uid, ban){
+  try {
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {isBanned:ban});
+    adminUsersCache[uid].isBanned = ban; renderAdminTable(); showToast(ban?'⛔ Забанен':'✅ Разбанен');
+  } catch(e){ showToast('❌ '+e.message); }
 }
 
 function renderThemeGrid(){
   const grid = document.getElementById('themeGrid'); grid.innerHTML = '';
-  THEME_DEFS.forEach(def=>{
-    const btn = document.createElement('button'); btn.className = 'theme-btn'+(currentTheme===def.id?' active':''); btn.onclick = ()=>setTheme(def.id, btn);
-    btn.innerHTML = '<div class="color-preview"><span style="background:'+def.colors[0]+'"></span><span style="background:'+def.colors[1]+'"></span><span style="background:'+def.colors[2]+'"></span></div><div><div style="font-weight:bold;font-family:var(--font-title);font-size:13px;">'+(THEME_NAMES[def.key]?THEME_NAMES[def.key][0]:def.key)+'</div><div style="font-size:11px;opacity:.7">'+(THEME_NAMES[def.key]?THEME_NAMES[def.key][1]:'')+'</div></div>';
+  THEME_DEFS.forEach(t=>{
+    const btn = document.createElement('button'); btn.className = 'theme-btn' + (currentTheme===t.id?' active':''); btn.type = 'button';
+    const names = THEME_NAMES[t.key] || [t.key, ''];
+    btn.innerHTML = '<div class="color-preview"><span style="background:'+t.colors[0]+'"></span><span style="background:'+t.colors[1]+'"></span><span style="background:'+t.colors[2]+'"></span></div><div>'+names[0]+'</div>';
+    btn.addEventListener('click', ()=>{
+      currentTheme = t.id;
+      document.body.className = t.id;
+      document.documentElement.className = t.id;
+      try { localStorage.setItem('hato_theme', t.id); } catch(e){}
+      renderThemeGrid();
+      if(currentUser && userProfile){ userProfile.theme = t.id; doSync(); }
+    });
     grid.appendChild(btn);
   });
 }
 
-async function setTheme(t, btn){
-  currentTheme = t; document.body.className = t; document.documentElement.className = t;
-  try{ localStorage.setItem('hato_theme', t); }catch(e){}
-  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
-  if(currentUser && userProfile){
-    userProfile.theme = t;
-    userProfile.themesUsed = userProfile.themesUsed||[]; if(!userProfile.themesUsed.includes(t)) userProfile.themesUsed.push(t);
-    try { await saveProfileField(currentUser.uid, 'theme', t); } catch(e){}
-    checkAchievements(); doSync();
+function setLang(lang, ev){
+  if(ev) ev.stopPropagation();
+  currentLang = lang;
+  try { localStorage.setItem('hato_lang', lang); } catch(e){}
+  const flags = {ru:'🇷🇺',en:'🇬🇧',hy:'🇦🇲'};
+  document.getElementById('langBtn').textContent = flags[lang] || '🌐';
+  document.getElementById('langMenu').classList.remove('active');
+  renderStations();
+}
+
+function initLangMenu(){
+  const langBtn = document.getElementById('langBtn'); const langMenu = document.getElementById('langMenu');
+  langBtn.addEventListener('click', (e)=>{ e.stopPropagation(); langMenu.classList.toggle('active'); });
+  document.addEventListener('click', ()=> langMenu.classList.remove('active'));
+  const flags = {ru:'🇷🇺',en:'🇬🇧',hy:'🇦🇲'};
+  langBtn.textContent = flags[currentLang] || '🌐';
+}
+
+function openSettings(){
+  openModal('settingsModal');
+  renderThemeGrid();
+}
+
+function openShare(){
+  document.getElementById('shareUrlInput').value = SHARE_URL;
+  openModal('shareModal');
+}
+
+function copyShareUrl(){
+  const input = document.getElementById('shareUrlInput');
+  input.select(); input.setSelectionRange(0, 99999);
+  try { document.execCommand('copy'); showToast('✅ Ссылка скопирована'); } catch(e){ showToast('❌ Ошибка копирования'); }
+}
+
+function openStats(){
+  openModal('statsModal');
+  const s = getStats();
+  const content = document.getElementById('statsContent');
+  const perStationTime = userProfile ? (userProfile.perStationTime||{}) : getLocalStats().perStationTime;
+  const perStation = userProfile ? (userProfile.perStation||{}) : getLocalStats().perStation;
+  const unique = Object.keys(perStation);
+  content.innerHTML = 
+    '<div class="stats-summary">'+
+    '<div class="stat-card"><div class="stat-value">'+formatTime(s.totalSeconds||0)+'</div><div class="stat-label">Всего</div></div>'+
+    '<div class="stat-card"><div class="stat-value">'+(s.totalPlays||0)+'</div><div class="stat-label">Запусков</div></div>'+
+    '<div class="stat-card"><div class="stat-value">'+unique.length+'</div><div class="stat-label">Станций</div></div>'+
+    '<div class="stat-card"><div class="stat-value">'+favorites.length+'</div><div class="stat-label">Избранных</div></div>'+
+    '</div>'+
+    '<h3>Топ станций</h3>'+ renderTopStations(perStationTime) +
+    '<h3>Избранные</h3>'+ renderFavoriteStats(favorites);
+}
+
+function initClock(){
+  const el = document.getElementById('liveClock');
+  function tick(){
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   }
+  tick(); setInterval(tick, 1000);
 }
 
-document.querySelectorAll('.eq-preset-btn').forEach(btn=>{ btn.addEventListener('click', ()=>{ ensureAudio(); const p = EQ_PRESETS[btn.dataset.preset]; if(!p) return; document.getElementById('eqLow').value = p[0]; document.getElementById('eqMid').value = p[1]; document.getElementById('eqHigh').value = p[2]; applyEQ(p[0],p[1],p[2],true); document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }); });
-['eqLow','eqMid','eqHigh'].forEach(id=>{ document.getElementById(id).addEventListener('input', ()=>{ ensureAudio(); applyEQ(+document.getElementById('eqLow').value, +document.getElementById('eqMid').value, +document.getElementById('eqHigh').value, true); document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); }); });
-
-function applyEQ(lo,mid,hi,fromUser){
-  if(!eqFilters.length) return; eqFilters[0].gain.value = lo; eqFilters[1].gain.value = mid; eqFilters[2].gain.value = hi;
-  document.getElementById('eqLowVal').textContent = lo+' dB'; document.getElementById('eqMidVal').textContent = mid+' dB'; document.getElementById('eqHighVal').textContent = hi+' dB';
-  if(fromUser && currentUser && userProfile){ userProfile.eqUsed = true; doSync(); checkAchievements(); }
+function initVolume(){
+  const slider = document.getElementById('bpVolumeSlider');
+  const mute = document.getElementById('bpMute');
+  slider.addEventListener('input', ()=>{ const v = slider.value/100; setVolume(v); isMuted = v===0; updateMuteIcon(); });
+  mute.addEventListener('click', ()=>{ isMuted = !isMuted; setVolume(currentVolume); updateMuteIcon(); });
+  function updateMuteIcon(){ mute.className = 'fas ' + (isMuted?'fa-volume-mute':'fa-volume-down'); }
+  slider.value = Math.round(currentVolume*100);
 }
 
-function setLang(l,ev){ if(ev) ev.stopPropagation(); currentLang = l; try{ localStorage.setItem('hato_lang',l); }catch(e){} document.getElementById('langBtn').textContent = l==='ru'?'🇷🇺':l==='en'?'🇬🇧':'🇦🇲'; document.getElementById('langMenu').classList.remove('active'); renderStations(); if(currentUser && userProfile){ userProfile.langsUsed = userProfile.langsUsed||[]; if(!userProfile.langsUsed.includes(l)) userProfile.langsUsed.push(l); checkAchievements(); doSync(); } }
-
-document.getElementById('searchInput').addEventListener('input', (e)=>{ currentSearch = e.target.value; if(currentSearch.trim()){ searchedThisSession = true; checkAchievements(); } renderStations(); });
-document.getElementById('langBtn').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('active'); });
-document.addEventListener('click', ()=>{ const lm = document.getElementById('langMenu'); if(lm) lm.classList.remove('active'); const sm = document.getElementById('sleepMenu'); if(sm) sm.classList.remove('active'); });
-
-document.getElementById('authBtn').addEventListener('click', ()=>{ openModal('authModal'); switchAuthTab('login'); });
-document.getElementById('logoutBtnHeader').addEventListener('click', ()=>{ logout(); });
-document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
-document.getElementById('statsBtn').addEventListener('click', openStatsModal);
-document.getElementById('adminBtn').addEventListener('click', openAdmin);
-document.getElementById('settingsBtn').addEventListener('click', ()=>{ renderThemeGrid(); openModal('settingsModal'); });
-document.getElementById('shareBtn').addEventListener('click', ()=>{ document.getElementById('shareUrlInput').value = SHARE_URL; openModal('shareModal'); if(currentUser && userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; checkAchievements(); doSync(); } });
-
-const fullscreenBtn = document.getElementById('fullscreenBtn');
-function updateFullscreenIcon(){
-  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-  fullscreenBtn.innerHTML = isFs ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+function initPlayBtn(){
+  const btn = document.getElementById('bpPlayBtn');
+  btn.addEventListener('click', ()=>{
+    const audio = document.getElementById('inlineAudio');
+    if(audio.paused) audio.play().catch(()=>{}); else audio.pause();
+  });
+  const audio = document.getElementById('inlineAudio');
+  audio.addEventListener('play', ()=> { btn.innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
+  audio.addEventListener('pause', ()=> { btn.innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
 }
-fullscreenBtn.addEventListener('click', async ()=>{
-  try {
-    const doc = document;
-    const el = doc.documentElement;
-    const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
-    if(!isFs){
-      if(el.requestFullscreen) await el.requestFullscreen();
-      else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      else if(el.mozRequestFullScreen) el.mozRequestFullScreen();
-      else if(el.msRequestFullscreen) el.msRequestFullscreen();
-    } else {
-      if(doc.exitFullscreen) await doc.exitFullscreen();
-      else if(doc.webkitExitFullscreen) doc.webkitExitFullscreen();
-      else if(doc.mozCancelFullScreen) doc.mozCancelFullScreen();
-      else if(doc.msExitFullscreen) doc.msExitFullscreen();
+
+function initPrevNext(){
+  document.getElementById('bpPrevBtn').addEventListener('click', ()=>{
+    if(!activeStationId) return;
+    const idx = STATIONS.findIndex(s=>s.id===activeStationId);
+    const prev = STATIONS[(idx-1+STATIONS.length)%STATIONS.length];
+    selectStation(prev);
+  });
+  document.getElementById('bpNextBtn').addEventListener('click', ()=>{
+    if(!activeStationId) return;
+    const idx = STATIONS.findIndex(s=>s.id===activeStationId);
+    const next = STATIONS[(idx+1)%STATIONS.length];
+    selectStation(next);
+  });
+}
+
+function initSleepMenu(){
+  const menu = document.getElementById('sleepMenu');
+  const btn = document.getElementById('sleepBtn');
+  const options = [5,10,15,30,45,60,90,120];
+  menu.innerHTML = options.map(m=>'<div onclick="setSleep('+m+')">'+m+' мин</div>').join('') + '<div onclick="cancelSleep()">Отменить</div>';
+  btn.addEventListener('click', (e)=>{ e.stopPropagation(); menu.classList.toggle('active'); });
+  document.addEventListener('click', ()=> menu.classList.remove('active'));
+}
+
+function setSleep(min){
+  cancelSleep();
+  sleepTimerEnd = Date.now() + min*60000;
+  document.getElementById('sleepBtn').classList.add('sleep-active');
+  showToast('😴 Таймер сна: '+min+' мин');
+  sleepInterval = setInterval(()=>{
+    if(Date.now() >= sleepTimerEnd){
+      const audio = document.getElementById('inlineAudio'); audio.pause();
+      cancelSleep(); showToast('😴 Таймер сна сработал');
     }
-    updateFullscreenIcon();
-  } catch(e){ showToast('⚠️ Полный экран: ' + e.message); }
+  }, 1000);
+  if(currentUser && userProfile){ userProfile.sleepCount = (userProfile.sleepCount||0)+1; doSync(); }
+}
+
+function cancelSleep(){
+  if(sleepInterval){ clearInterval(sleepInterval); sleepInterval = null; }
+  sleepTimerEnd = null;
+  document.getElementById('sleepBtn').classList.remove('sleep-active');
+}
+
+function initEQ(){
+  document.querySelectorAll('.eq-preset-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const preset = btn.dataset.preset;
+      document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const vals = EQ_PRESETS[preset] || [0,0,0];
+      if(eqFilters && eqFilters.length===3){
+        eqFilters[0].gain.value = vals[0];
+        eqFilters[1].gain.value = vals[1];
+        eqFilters[2].gain.value = vals[2];
+      }
+      document.getElementById('eqLow').value = vals[0]; document.getElementById('eqLowVal').textContent = vals[0]+' dB';
+      document.getElementById('eqMid').value = vals[1]; document.getElementById('eqMidVal').textContent = vals[1]+' dB';
+      document.getElementById('eqHigh').value = vals[2]; document.getElementById('eqHighVal').textContent = vals[2]+' dB';
+      if(currentUser && userProfile){
+        if(!userProfile.eqPresetsUsed) userProfile.eqPresetsUsed = [];
+        if(!userProfile.eqPresetsUsed.includes(preset)) userProfile.eqPresetsUsed.push(preset);
+        userProfile.eqUsed = true; doSync(); checkAchievements();
+      }
+    });
+  });
+  ['Low','Mid','High'].forEach((name, i)=>{
+    const el = document.getElementById('eq'+name);
+    el.addEventListener('input', ()=>{
+      const v = parseInt(el.value); document.getElementById('eq'+name+'Val').textContent = v+' dB';
+      if(eqFilters && eqFilters[i]) eqFilters[i].gain.value = v;
+      if(currentUser && userProfile){ userProfile.eqUsed = true; doSync(); }
+    });
+  });
+}
+
+function initSearch(){
+  const input = document.getElementById('searchInput');
+  input.addEventListener('input', ()=>{ currentSearch = input.value; searchedThisSession = true; renderStations(); });
+}
+
+function initButtons(){
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+  document.getElementById('shareBtn').addEventListener('click', openShare);
+  document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
+  document.getElementById('statsBtn').addEventListener('click', openStats);
+  document.getElementById('adminBtn').addEventListener('click', openAdmin);
+  document.getElementById('authBtn').addEventListener('click', ()=>{ switchAuthTab('login'); openModal('authModal'); });
+  document.getElementById('logoutBtnHeader').addEventListener('click', logout);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  initLangMenu();
+  initClock();
+  initVolume();
+  initPlayBtn();
+  initPrevNext();
+  initSleepMenu();
+  initEQ();
+  initSearch();
+  initButtons();
+  renderStations();
 });
-['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
-  document.addEventListener(ev, updateFullscreenIcon);
-});
-
-function copyShareUrl(){ const inp = document.getElementById('shareUrlInput'); inp.select(); try{ document.execCommand('copy'); showToast('🔗 Скопировано'); }catch(e){} }
-
-document.getElementById('bpPlayBtn').addEventListener('click', ()=>{ const audio = document.getElementById('inlineAudio'); if(!activeStationId) return; if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); });
-document.getElementById('bpPrevBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); const prev = STATIONS[(idx-1+STATIONS.length)%STATIONS.length]; selectStation(prev); });
-document.getElementById('bpNextBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); const next = STATIONS[(idx+1)%STATIONS.length]; selectStation(next); });
-document.getElementById('bpMute').addEventListener('click', ()=>{ isMuted = !isMuted; setVolume(currentVolume); document.getElementById('bpMute').className = isMuted?'fas fa-volume-mute':'fas fa-volume-down'; });
-document.getElementById('bpVolumeSlider').addEventListener('input', (e)=>{ isMuted = false; document.getElementById('bpMute').className = 'fas fa-volume-down'; setVolume(+e.target.value/100); });
-document.getElementById('inlineAudio').addEventListener('play', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
-document.getElementById('inlineAudio').addEventListener('pause', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
-
-const sleepOptions = [15,30,45,60,90,120];
-const sleepMenu = document.getElementById('sleepMenu');
-sleepOptions.forEach(min=>{ const d = document.createElement('div'); d.textContent = min+' мин'; d.onclick = ()=>{ setSleepTimer(min); sleepMenu.classList.remove('active'); }; sleepMenu.appendChild(d); });
-const cancelSleep = document.createElement('div'); cancelSleep.textContent = 'Отмена'; cancelSleep.onclick = ()=>{ clearSleepTimer(); sleepMenu.classList.remove('active'); }; sleepMenu.appendChild(cancelSleep);
-document.getElementById('sleepBtn').addEventListener('click', (e)=>{ e.stopPropagation(); sleepMenu.classList.toggle('active'); });
-function setSleepTimer(minutes){ clearSleepTimer(); sleepTimerEnd = Date.now() + minutes*60000; document.getElementById('sleepBtn').classList.add('sleep-active'); if(currentUser && userProfile){ userProfile.sleepUsed = true; userProfile.sleepCount = (userProfile.sleepCount||0)+1; checkAchievements(); doSync(); } sleepInterval = setInterval(()=>{ const left = sleepTimerEnd - Date.now(); if(left<=0){ clearSleepTimer(); document.getElementById('inlineAudio').pause(); showToast('😴 Таймер сна сработал'); } else { const m = Math.floor(left/60000); const s = Math.floor((left%60000)/1000); const badge = document.getElementById('sleepBtn').querySelector('.sleep-badge'); if(badge) badge.textContent = m+':'+String(s).padStart(2,'0'); } }, 1000); showToast('😴 Таймер: '+minutes+' мин'); }
-function clearSleepTimer(){ if(sleepInterval){ clearInterval(sleepInterval); sleepInterval = null; } sleepTimerEnd = null; document.getElementById('sleepBtn').classList.remove('sleep-active'); const badge = document.getElementById('sleepBtn').querySelector('.sleep-badge'); if(badge) badge.remove(); }
-
-setInterval(()=>{ const d = new Date(); document.getElementById('liveClock').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }, 1000);
-
-renderStations();
 </script>
 </body>
 </html>
