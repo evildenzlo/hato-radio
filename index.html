@@ -3,14 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>HatoRadio v2</title>
+<title>HatoRadio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@500;600&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&family=Inter:wght@400;600;800&family=Press+Start+2P&family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ... (стили остаются точно такими же, я их не менял, чтобы не раздувать ответ. 
-   Вставьте сюда все стили из предыдущего сообщения, начиная с :root и заканчивая @media) ... */
 :root, .theme-vintage {
   --bg-main:#1f140e;--bg-pattern:repeating-linear-gradient(45deg,rgba(0,0,0,0.1) 0,rgba(0,0,0,0.1) 2px,transparent 2px,transparent 4px),linear-gradient(145deg,#2a180b,#140a05);
   --panel-bg:#2c1f14;--panel-hover:#3d2616;--panel-border:#5a3f2b;--accent:#c0392b;--accent-hover:#e74c3c;
@@ -256,7 +254,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 <header>
   <div class="logo">
     <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke-width="4"/><circle cx="50" cy="50" r="35" fill="none" stroke-width="2" stroke-dasharray="5 5"/><path d="M 20 50 Q 35 20, 50 50 T 80 50" fill="none" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="8"/></svg>
-    HATORADIO v2
+    HATORADIO
   </div>
   <div class="header-controls">
     <input type="text" id="searchInput" class="search-box" placeholder="Поиск...">
@@ -501,7 +499,8 @@ const ACH_NAMES = {
   night_legend:["Ночная легенда","10ч ночью"],achievement_hunter:["Охотник","15 ачивок"],fifty_hours:["50 часов","50ч"],marathon_ultra:["Ультрамарафон","8ч"],
   days_30:["Месяц с радио","30 дней"],all_stations:["Вселенная","Все станции"],achievement_master:["Мастер","30 ачивок"],hundred_hours:["Сотка","100ч"],completionist:["Легенда","Всё остальное"]
 };
-const STATIONS_DATA = [
+
+const STATIONS_RAW = [
   {slug:'novoe_radio',icon:'📻',ru:'Новое Радио'},{slug:'rr_main',icon:'🎵',ru:'Рекорд'},{slug:'rus',icon:'🇷🇺',ru:'Русские Миксы'},
   {slug:'naft',icon:'📼',ru:'Нафталин FM'},{slug:'alltimers',icon:'⏳',ru:'Хиты Всех Времен'},{slug:'sd90',icon:'🕺',ru:'Супердискотека 90-х'},
   {slug:'russianhits',icon:'🔥',ru:'Русские Хиты'},{slug:'deep',icon:'🌊',ru:'Дип Хаус'},{slug:'chil',icon:'❄️',ru:'Чилл-Аут'},
@@ -532,17 +531,19 @@ const STATIONS_DATA = [
   {slug:'complextro',icon:'🧩',ru:'Комплекстро'},{slug:'groovetribal',icon:'🥁',ru:'Грув/Трайбл'},{slug:'christmaschill',icon:'🎄',ru:'Рожд. Чилл'},
   {slug:'christmas',icon:'🎅',ru:'Рождество'},{slug:'ruszima',icon:'❄️',ru:'Русская Зима'},{slug:'dfm',icon:'🎧',ru:'DFM'},{slug:'europa_plus',icon:'🌍',ru:'Европа Плюс'},
   {slug:'retro_fm',icon:'🕰️',ru:'Ретро FM'},{slug:'radio_dacha',icon:'🏡',ru:'Радио Дача'},{slug:'radio_shanson',icon:'🎸',ru:'Радио Шансон'},{slug:'russkoe_radio',icon:'🇷🇺',ru:'Русское Радио'}
-].map(s=>{
-  let url = 'https://radiorecord.hostingradio.ru/'+s.slug+'96.aacp';
-  if(s.slug==='novoe_radio') url='https://stream.newradio.ru/novoe96.aacp';
-  if(s.slug==='dfm') url='https://dfm.hostingradio.ru/dfm96.aacp';
-  if(s.slug==='europa_plus') url='https://ep256.hostingradio.ru:8052/europaplus256.mp3';
-  if(s.slug==='retro_fm') url='https://retro.hostingradio.ru:8043/retro256.mp3';
-  if(s.slug==='radio_dacha') url='http://s0.radioheart.ru:8000/RH73961';
-  if(s.slug==='radio_shanson') url='https://chanson.hostingradio.ru:8041/chanson128.mp3';
-  if(s.slug==='russkoe_radio') url='https://rusradio.hostingradio.ru/rusradio96.aacp';
-  const logo = NON_RR.indexOf(s.slug)===-1 ? LOGO_TEMPLATE.replace('{slug}',s.slug) : null;
-  return {...s, id:s.slug, en:s.ru, hy:s.ru, stream:url, logo};
+];
+
+const STATIONS = STATIONS_RAW.map(function(s) {
+  var url = 'https://radiorecord.hostingradio.ru/' + s.slug + '96.aacp';
+  if (s.slug === 'novoe_radio') url = 'https://stream.newradio.ru/novoe96.aacp';
+  if (s.slug === 'dfm') url = 'https://dfm.hostingradio.ru/dfm96.aacp';
+  if (s.slug === 'europa_plus') url = 'https://ep256.hostingradio.ru:8052/europaplus256.mp3';
+  if (s.slug === 'retro_fm') url = 'https://retro.hostingradio.ru:8043/retro256.mp3';
+  if (s.slug === 'radio_dacha') url = 'http://s0.radioheart.ru:8000/RH73961';
+  if (s.slug === 'radio_shanson') url = 'https://chanson.hostingradio.ru:8041/chanson128.mp3';
+  if (s.slug === 'russkoe_radio') url = 'https://rusradio.hostingradio.ru/rusradio96.aacp';
+  var logo = NON_RR.indexOf(s.slug) === -1 ? LOGO_TEMPLATE.replace('{slug}', s.slug) : null;
+  return { id: s.slug, slug: s.slug, icon: s.icon, ru: s.ru, en: s.ru, hy: s.ru, stream: url, logo: logo };
 });
 
 let currentUser = null; let userProfile = null; let isAdmin = false;
@@ -745,7 +746,7 @@ function playStation(s){
   const audio = document.getElementById('inlineAudio'); audio.src = s.stream;
   if(gainNode){ gainNode.gain.setValueAtTime(isMuted?0:currentVolume, audioCtx.currentTime); } else { audio.volume = isMuted?0:currentVolume; }
   audio.play().catch(e=>console.warn('play failed',e));
-  if('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: s[currentLang]||s.id, artist:'HatoRadio', album:'v2', artwork: s.logo ? [{src:s.logo,sizes:'256x256',type:'image/png'}] : [] }); } catch(e){} }
+  if('mediaSession' in navigator){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: s[currentLang]||s.id, artist:'HatoRadio', album:'HatoRadio', artwork: s.logo ? [{src:s.logo,sizes:'256x256',type:'image/png'}] : [] }); } catch(e){} }
 }
 
 function selectStation(s){
@@ -965,7 +966,7 @@ if('mediaSession' in navigator){ navigator.mediaSession.setActionHandler('play',
 
 renderThemeGrid(); renderStations(); updateSleepMenu(); updateSleepUI(); switchAuthTab('login');
 document.getElementById('langBtn').textContent = {ru:'🇷🇺',en:'🇬🇧',hy:'🇦🇲'}[currentLang]||'🇷🇺';
-console.log('🎵 HatoRadio v2 (ImageBan) загружен');
+console.log('🎵 HatoRadio загружен');
 setInterval(()=>{ checkAchievements(); }, 15000);
 </script>
 </body>
