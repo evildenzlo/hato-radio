@@ -31,6 +31,9 @@
 .theme-gold{--bg-main:#0f0f0f;--bg-pattern:linear-gradient(135deg,rgba(212,175,55,.05),transparent);--panel-bg:#1a1a1a;--panel-hover:#252525;--panel-border:#d4af37;--accent:#ffd700;--accent-hover:#ffed4a;--text-main:#f5f5dc;--text-muted:#b8a870;--gold:#d4af37;--font-title:'Cinzel',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:4px;--glow:0 0 10px rgba(212,175,55,.3);}
 .theme-arctic{--bg-main:#e8f0f8;--bg-pattern:none;--panel-bg:#fff;--panel-hover:#f0f8ff;--panel-border:#b0c4de;--accent:#00bfff;--accent-hover:#33ccff;--text-main:#1a2a3a;--text-muted:#6a8aaa;--gold:#5f9ea0;--font-title:'Inter',sans-serif;--font-body:'Inter',sans-serif;--font-mono:monospace;--card-radius:12px;--glow:0 4px 10px rgba(0,191,255,.15);}
 .theme-desert{--bg-main:#f4e4c8;--bg-pattern:none;--panel-bg:#fff8e7;--panel-hover:#fef0d0;--panel-border:#d2b48c;--accent:#c97b3a;--accent-hover:#d98b4a;--text-main:#4a3520;--text-muted:#9a8050;--gold:#b8860b;--font-title:'Playfair Display',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:8px;--glow:0 4px 8px rgba(200,150,100,.2);}
+.theme-mint{--bg-main:#e8f8f0;--bg-pattern:radial-gradient(circle at 20% 30%,rgba(64,224,208,.15) 0,transparent 45%),radial-gradient(circle at 80% 70%,rgba(152,251,152,.15) 0,transparent 45%);--panel-bg:#f0fff8;--panel-hover:#d4f5e6;--panel-border:#7dceb0;--accent:#20c997;--accent-hover:#17a87a;--text-main:#1e4a3a;--text-muted:#5a8a7a;--gold:#3cb371;--font-title:'Playfair Display',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:14px;--glow:0 4px 12px rgba(32,201,151,.18);}
+.theme-lavender{--bg-main:#f3eef8;--bg-pattern:radial-gradient(circle at 70% 20%,rgba(186,104,200,.12) 0,transparent 50%),radial-gradient(circle at 30% 80%,rgba(138,43,226,.1) 0,transparent 50%);--panel-bg:#faf6ff;--panel-hover:#ebe0f8;--panel-border:#c9a7e8;--accent:#9b59b6;--accent-hover:#7d3c98;--text-main:#3a2350;--text-muted:#7a6a8a;--gold:#b06ab3;--font-title:'Playfair Display',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:14px;--glow:0 4px 12px rgba(155,89,182,.18);}
+.theme-ocean{--bg-main:#e0f2f7;--bg-pattern:radial-gradient(circle at 30% 40%,rgba(0,119,182,.12) 0,transparent 55%),radial-gradient(circle at 70% 60%,rgba(72,202,228,.12) 0,transparent 55%);--panel-bg:#f0faff;--panel-hover:#d0eefa;--panel-border:#7ec8e3;--accent:#0077b6;--accent-hover:#005f8f;--text-main:#0a2e3d;--text-muted:#5a7a8a;--gold:#00a8cc;--font-title:'Playfair Display',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:14px;--glow:0 4px 12px rgba(0,119,182,.18);}
 
 *{margin:0;padding:0;box-sizing:border-box;}
 html{background-color:var(--bg-main,#1f140e);min-height:100%;}
@@ -114,7 +117,6 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .bp-volume i{color:var(--gold);cursor:pointer;font-size:22px;flex-shrink:0;}
 .bp-volume input[type="range"]{-webkit-appearance:none;width:100%;height:8px;background:var(--panel-border);border-radius:4px;outline:none;cursor:pointer;}
 .bp-volume input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:var(--glow);}
-/* .bp-clock removed */
 #inlineAudio{display:none;}
 
 .settings-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:2000;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;padding:20px;}
@@ -282,7 +284,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 }
 </style>
 </head>
-<body class="theme-vintage">
+<body class="theme-space">
 
 <header>
   <div class="logo hide-in-standalone">
@@ -663,9 +665,11 @@ const THEME_DEFS = [
   {id:'theme-arcade',key:'arcade',colors:['#1a0b2e','#ff3366','#ffcc00']},{id:'theme-terminal',key:'terminal',colors:['#0c0c0c','#00ff00','#00aa00']},
   {id:'theme-paper',key:'paper',colors:['#f5f2eb','#5a4a3a','#a08060']},{id:'theme-volcano',key:'volcano',colors:['#1a0505','#ff4500','#ffaa00']},
   {id:'theme-forest',key:'forest',colors:['#0d1f0d','#66bb6a','#aed581']},{id:'theme-gold',key:'gold',colors:['#0f0f0f','#d4af37','#ffd700']},
-  {id:'theme-arctic',key:'arctic',colors:['#e8f0f8','#00bfff','#5f9ea0']},{id:'theme-desert',key:'desert',colors:['#f4e4c8','#c97b3a','#b8860b']}
+  {id:'theme-arctic',key:'arctic',colors:['#e8f0f8','#00bfff','#5f9ea0']},{id:'theme-desert',key:'desert',colors:['#f4e4c8','#c97b3a','#b8860b']},
+  {id:'theme-mint',key:'mint',colors:['#e8f8f0','#20c997','#3cb371']},{id:'theme-lavender',key:'lavender',colors:['#f3eef8','#9b59b6','#b06ab3']},
+  {id:'theme-ocean',key:'ocean',colors:['#e0f2f7','#0077b6','#00a8cc']}
 ];
-const THEME_NAMES = {vintage:["Винтаж","Дерево"],"80s":["80-е","Неон"],futurism:["Футуризм","Киберпанк"],space:["Космос","Sci-Fi"],light:["Минимализм","Светлый"],steampunk:["Стимпанк","Пар"],neon:["Неон","Яркий"],nature:["Природа","Зелень"],monochrome:["Монохром","Ч/Б"],retrowave:["Ретро","Синтвейв"],aqua:["Аква","Океан"],sakura:["Сакура","Нежность"],cyberpunk:["Киберпанк","Неон"],pastel:["Пастель","Мягкий"],arcade:["Аркада","Пиксели"],terminal:["Терминал","Зелёный"],paper:["Бумага","Книга"],volcano:["Вулкан","Лава"],forest:["Лес","Мох"],gold:["Золото","Роскошь"],arctic:["Арктика","Снег"],desert:["Пустыня","Песок"]};
+const THEME_NAMES = {vintage:["Винтаж","Дерево"],"80s":["80-е","Неон"],futurism:["Футуризм","Киберпанк"],space:["Космос","Sci-Fi"],light:["Минимализм","Светлый"],steampunk:["Стимпанк","Пар"],neon:["Неон","Яркий"],nature:["Природа","Зелень"],monochrome:["Монохром","Ч/Б"],retrowave:["Ретро","Синтвейв"],aqua:["Аква","Океан"],sakura:["Сакура","Нежность"],cyberpunk:["Киберпанк","Неон"],pastel:["Пастель","Мягкий"],arcade:["Аркада","Пиксели"],terminal:["Терминал","Зелёный"],paper:["Бумага","Книга"],volcano:["Вулкан","Лава"],forest:["Лес","Мох"],gold:["Золото","Роскошь"],arctic:["Арктика","Снег"],desert:["Пустыня","Песок"],mint:["Мята","Свежесть"],lavender:["Лаванда","Нежность"],ocean:["Океан","Глубина"]};
 const ACH_NAMES = {first_play:["Первое включение","Запустить станцию"],first_theme:["Первый стиль","Сменить тему"],first_favorite:["Первый фаворит","В избранное"],ten_stations:["Меломан","10 станций"],stylish:["Стилист","5 тем"],sound_engineer:["Звукоинженер","Эквалайзер"],eq_gourmet:["Гурман звука","3 пресета"],shared:["Поделиться","Ссылка"],sleep_master:["Снотворец","Таймер сна"],search_master:["Мастер поиска","Поиск"],fifty_stations:["Коллекционер","50 станций"],favorites_10:["Фаворит-коллекционер","10 избранных"],hour_listen:["Радиолюбитель","1 час"],ten_hours:["Марафонец","10 часов"],theme_collector:["Коллекционер тем","10 тем"],polyglot:["Полиглот","3 языка"],night:["Ночной радист","0-5 ночи"],early_bird:["Ранняя птица","5-8 утра"],night_marathon:["Ночной марафон","3ч ночью"],dawn_listener:["Рассвет","На рассвете"],station_hopper:["Непоседа","20 переключений"],long_session:["Долгая сессия","2 часа"],all_eq:["Все пресеты","6 EQ"],generous:["Щедрый","3 шара"],days_7:["Неделя с радио","7 дней"],sleep_legend:["Легенда сна","10 таймеров"],share_legend:["Народный","10 шаров"],twenty_hours:["20 часов","20ч"],favorites_25:["Радио-гурман","25 избранных"],long_haul:["Дальний рейс","5 часов"],theme_master:["Мастер стиля","22 темы"],night_legend:["Ночная легенда","10ч ночью"],achievement_hunter:["Охотник","15 ачивок"],fifty_hours:["50 часов","50ч"],marathon_ultra:["Ультрамарафон","8ч"],days_30:["Месяц с радио","30 дней"],all_stations:["Вселенная","Все станции"],achievement_master:["Мастер","30 ачивок"],hundred_hours:["Сотка","100ч"],completionist:["Легенда","Всё остальное"],first_run:["Первый запуск","Открыть радио"],theme_addict:["Темаголик","20 смен темы"],station_master:["Мастер станций","100 станций"],early_marathon:["Утренний марафон","2ч до 9 утра"],social_butterfly:["Душа компании","5 шаров"],night_owl:["Полуночник","2ч после полуночи"],weekend_warrior:["Выходной","Слушать в выходной"],explorer:["Исследователь","Все станции по разу"],dedicated:["Преданный","7 дней подряд"],legend:["Живая легенда","Всё остальное"]};
 
 const STATIONS_RAW = [
@@ -686,7 +690,7 @@ const STATIONS = STATIONS_RAW.map(function(s) {
 });
 
 let currentUser = null; let userProfile = null; let isAdmin = false; let isModerator = false;
-let currentLang = 'ru'; let currentTheme = 'theme-vintage'; let currentSearch = ''; let currentTab = 'all';
+let currentLang = 'ru'; let currentTheme = 'theme-space'; let currentSearch = ''; let currentTab = 'all';
 let favorites = []; let activeStationId = null; let sessionSeconds = 0; let sessionSwitches = 0; let searchedThisSession = false;
 let audioCtx, audioSource, gainNode, eqFilters=[]; let currentVolume = 0.15; let isMuted = false; let webAudioDisabled = false;
 let sleepTimerEnd = null; let sleepInterval = null; let leaderboardUnsubscribe = null; let adminUsersCache = {};
@@ -1390,13 +1394,11 @@ function copyShareUrl(){
     navigator.clipboard.writeText(url).then(() => {
       showToast('📋 Ссылка скопирована');
     }).catch(() => {
-      // Fallback для старых браузеров
       fallbackCopy(url);
     });
   } else {
     fallbackCopy(url);
   }
-  // Учитываем достижение "Поделиться"
   if(userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; doSync(); checkAchievements(); }
   else { let sc = parseInt(localStorage.getItem('hato_share_count')||'0'); localStorage.setItem('hato_share_count', sc+1); }
 }
