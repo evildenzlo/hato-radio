@@ -223,7 +223,13 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .admin-btn.danger:hover{background:#e74c3c;}
 .admin-btn.success{background:#27ae60;}
 .admin-btn.success:hover{background:#2ecc71;}
+.admin-btn.moder{background:#8e44ad;}
+.admin-btn.moder:hover{background:#9b59b6;}
 .admin-input{width:60px;padding:4px 6px;background:var(--bg-main);border:1px solid var(--panel-border);color:var(--text-main);border-radius:3px;font-size:11px;font-family:var(--font-mono);}
+.role-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-family:var(--font-mono);font-weight:700;text-transform:uppercase;}
+.role-badge.admin{background:#c0392b;color:#fff;}
+.role-badge.moderator{background:#8e44ad;color:#fff;}
+.role-badge.user{background:#555;color:#ddd;}
 .loading{padding:30px;text-align:center;color:var(--text-muted);font-style:italic;}
 
 @media (max-width:768px){
@@ -331,8 +337,8 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
       <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Регистрация</button>
     </div>
     <form onsubmit="event.preventDefault(); submitAuth();">
-      <input type="email" id="authEmail" class="input-field" placeholder="Email" autocomplete="email" name="email">
-      <input type="password" id="authPassword" class="input-field" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password" name="password">
+      <input type="text" id="authLogin" class="input-field" placeholder="Логин или Email" autocomplete="username" name="login">
+      <input type="password" id="authPassword" class="input-field" placeholder="Пароль (минимум 4 символа)" autocomplete="current-password" name="password">
       <input type="password" id="authPassword2" class="input-field" placeholder="Повторите пароль" style="display:none;" autocomplete="new-password" name="password2">
       <button type="submit" class="btn-primary" id="authSubmitBtn">Войти</button>
     </form>
@@ -364,10 +370,10 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
     <textarea id="editBio" class="input-field" placeholder="Контактная информация (Telegram, Discord, что угодно)" rows="3" maxlength="300" style="resize:vertical;"></textarea>
     <button class="btn-primary" onclick="saveProfileChanges()">Сохранить</button>
     <h3 style="margin-top:24px;">Сменить пароль</h3>
-    <input type="password" id="newPassword" class="input-field" placeholder="Новый пароль" autocomplete="new-password">
+    <input type="password" id="newPassword" class="input-field" placeholder="Новый пароль (от 4 символов)" autocomplete="new-password">
     <button class="btn-secondary" onclick="changePassword()">Обновить пароль</button>
     <h3 style="margin-top:24px;">Выход</h3>
-    <button class="btn-danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Выйти из аккаунта</button>
+    <button class="btn-danger" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Выйти из аккаунта</button>
   </div>
 </div>
 
@@ -396,11 +402,11 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 </div>
 
 <div class="settings-modal" id="adminModal">
-  <div class="settings-content" style="max-width:1100px;">
+  <div class="settings-content" style="max-width:1200px;">
     <button class="close-icon" onclick="closeModal('adminModal')"><i class="fas fa-times"></i></button>
     <h2><i class="fas fa-shield-halved"></i> Админ-панель</h2>
     <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">
-      <input type="text" id="adminSearch" class="input-field" placeholder="Поиск по нику / email" style="flex:1;margin:0;" oninput="renderAdminTable()">
+      <input type="text" id="adminSearch" class="input-field" placeholder="Поиск по нику / логину / email" style="flex:1;margin:0;" oninput="renderAdminTable()">
       <button class="btn-secondary" style="width:auto;margin:0;padding:10px 16px;" onclick="loadAdminUsers()"><i class="fas fa-refresh"></i> Обновить</button>
     </div>
     <div id="adminContent" class="loading">Загрузка...</div>
@@ -478,12 +484,10 @@ onAuthStateChanged(auth, (user) => {
 
 <script>
 // ═══════════════════════════════════════════════════════════
-// АДМИНКА: чтобы стать админом, замените 'admin@example.com'
-// на ваш email (тем же, что регистрировались в приложении).
-// Или в Firebase Console → Realtime Database → players/{ваш-uid}
-// добавьте поле "role": "admin".
+// ГЛАВНЫЙ АДМИН. Модераторов/админов можно назначать из панели.
 // ═══════════════════════════════════════════════════════════
 const ADMIN_EMAILS = ['evildenzlo@gmail.com'];
+const LOGIN_DOMAIN = '@hatoradio.local';
 
 const LOGO_TEMPLATE = 'https://cdn.radiorecord.ru/stations/{slug}/256.png';
 const NON_RR = ['novoe_radio','dfm','europa_plus','retro_fm','radio_dacha','radio_shanson','russkoe_radio'];
@@ -524,7 +528,7 @@ const STATIONS = STATIONS_RAW.map(function(s) {
   return { id: s.slug, slug: s.slug, icon: s.icon, ru: s.ru, en: s.ru, hy: s.ru, stream: url, logo: logo };
 });
 
-let currentUser = null; let userProfile = null; let isAdmin = false;
+let currentUser = null; let userProfile = null; let isAdmin = false; let isModerator = false;
 let currentLang = 'ru'; let currentTheme = 'theme-vintage'; let currentSearch = ''; let currentTab = 'all';
 let favorites = []; let activeStationId = null; let sessionSeconds = 0; let sessionSwitches = 0; let searchedThisSession = false;
 let audioCtx, audioSource, gainNode, eqFilters=[]; let currentVolume = 0.15; let isMuted = false; let webAudioDisabled = false;
@@ -556,9 +560,27 @@ function getLocalStats(){
 
 async function loadProfile(uid){ try { const snap = await window.fbGet(window.fbRef(window.fbDb, 'players/'+uid)); return snap.val() || null; } catch(e){ return null; } }
 
-async function createProfile(user, localStats){
-  const profile = { email: user.email || '', nickname: user.email ? user.email.split('@')[0].substring(0,20) : 'Слушатель', bio: '', photoURL: '🦊', theme: currentTheme, favorites: favorites.slice(), registeredAt: Date.now(), isBanned: false, role: ADMIN_EMAILS.includes(user.email||'') ? 'admin' : 'user', totalSeconds: localStats.totalSeconds||0, achievementsCount: (localStats.unlocked||[]).length, totalPlays: localStats.totalPlays||0, uniqueStationsCount: (localStats.uniqueStations||[]).length, favoritesCount: favorites.length, activeDaysCount: (localStats.activeDays||[]).length, unlocked: localStats.unlocked||[], perStation: localStats.perStation||{}, perStationTime: localStats.perStationTime||{}, lastUpdated: Date.now() };
-  await window.fbSet(window.fbRef(window.fbDb, 'players/'+user.uid), profile); return profile;
+// ─── РЕГИСТРАЦИЯ / ЛОГИН ───
+function isEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+function loginToEmail(login){ return isEmail(login) ? login : (login.toLowerCase().replace(/[^a-z0-9_.-]/g,'') + LOGIN_DOMAIN); }
+function emailToLogin(email){ if(!email) return ''; return email.endsWith(LOGIN_DOMAIN) ? email.slice(0, -LOGIN_DOMAIN.length) : email; }
+
+async function createProfile(user, localStats, realLogin){
+  const profile = {
+    email: user.email || '',
+    login: realLogin || emailToLogin(user.email || ''),
+    nickname: realLogin || (user.email ? user.email.split('@')[0].substring(0,20) : 'Слушатель'),
+    bio: '', photoURL: '🦊', theme: currentTheme,
+    favorites: favorites.slice(), registeredAt: Date.now(), isBanned: false,
+    role: ADMIN_EMAILS.includes((user.email||'').toLowerCase()) ? 'admin' : 'user',
+    totalSeconds: localStats.totalSeconds||0, achievementsCount: (localStats.unlocked||[]).length,
+    totalPlays: localStats.totalPlays||0, uniqueStationsCount: (localStats.uniqueStations||[]).length,
+    favoritesCount: favorites.length, activeDaysCount: (localStats.activeDays||[]).length,
+    unlocked: localStats.unlocked||[], perStation: localStats.perStation||{},
+    perStationTime: localStats.perStationTime||{}, lastUpdated: Date.now()
+  };
+  await window.fbSet(window.fbRef(window.fbDb, 'players/'+user.uid), profile);
+  return profile;
 }
 async function saveProfileField(uid, field, value){ await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), { [field]: value }); }
 
@@ -574,47 +596,92 @@ function switchAuthTab(tab){
 }
 
 async function submitAuth(){
-  const email = document.getElementById('authEmail').value.trim(); const password = document.getElementById('authPassword').value;
-  const password2 = document.getElementById('authPassword2').value; const errEl = document.getElementById('authError');
-  const btn = document.getElementById('authSubmitBtn'); errEl.textContent = '';
-  if(!email || !email.includes('@')){ errEl.textContent = 'Введите корректный email'; return; }
-  if(password.length < 6){ errEl.textContent = 'Пароль минимум 6 символов'; return; }
+  const raw = document.getElementById('authLogin').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const password2 = document.getElementById('authPassword2').value;
+  const errEl = document.getElementById('authError');
+  const btn = document.getElementById('authSubmitBtn');
+  errEl.textContent = '';
+  if(!raw){ errEl.textContent = 'Введите логин или email'; return; }
+  if(password.length < 4){ errEl.textContent = 'Пароль минимум 4 символа'; return; }
   if(window._authMode === 'register' && password !== password2){ errEl.textContent = 'Пароли не совпадают'; return; }
+  const emailForAuth = loginToEmail(raw);
+  if(!isEmail(emailForAuth)){ errEl.textContent = 'Некорректный логин'; return; }
   btn.disabled = true; btn.textContent = 'Подождите...';
   try {
-    if(window._authMode === 'register'){ await window.fbCreateUser(window.fbAuth, email, password); }
-    else { await window.fbSignIn(window.fbAuth, email, password); }
-    document.getElementById('authEmail').value = '';
+    if(window._authMode === 'register'){
+      const cred = await window.fbCreateUser(window.fbAuth, emailForAuth, password);
+      // создаём профиль сразу с логином
+      const local = getLocalStats();
+      const prof = await createProfile(cred.user, local, isEmail(raw) ? raw.split('@')[0] : raw);
+      userProfile = prof;
+    } else {
+      await window.fbSignIn(window.fbAuth, emailForAuth, password);
+    }
+    document.getElementById('authLogin').value = '';
     document.getElementById('authPassword').value = '';
     document.getElementById('authPassword2').value = '';
     closeModal('authModal');
   } catch(err){
-    const msgs = { 'auth/email-already-in-use':'Этот email уже используется', 'auth/user-not-found':'Пользователь не найден', 'auth/wrong-password':'Неверный пароль', 'auth/invalid-email':'Неверный email', 'auth/weak-password':'Слабый пароль', 'auth/too-many-requests':'Слишком много попыток' };
+    const msgs = {
+      'auth/email-already-in-use':'Этот логин уже занят',
+      'auth/user-not-found':'Пользователь не найден',
+      'auth/wrong-password':'Неверный пароль',
+      'auth/invalid-email':'Некорректный логин/email',
+      'auth/weak-password':'Слабый пароль (от 4 символов)',
+      'auth/too-many-requests':'Слишком много попыток'
+    };
     errEl.textContent = msgs[err.code] || err.message;
-  } finally { btn.disabled = false; btn.textContent = window._authMode==='login'?'Войти':'Зарегистрироваться'; }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = window._authMode==='login'?'Войти':'Зарегистрироваться';
+  }
 }
 
 async function resetPassword(){
-  const email = document.getElementById('authEmail').value.trim();
-  if(!email){ document.getElementById('authError').textContent = 'Введите email'; return; }
-  try { await window.fbSendPasswordResetEmail(window.fbAuth, email); showToast('📧 Письмо отправлено'); }
+  const raw = document.getElementById('authLogin').value.trim();
+  if(!raw){ document.getElementById('authError').textContent = 'Введите email'; return; }
+  if(!isEmail(raw)){ document.getElementById('authError').textContent = 'Сброс пароля доступен только для email'; return; }
+  try { await window.fbSendPasswordResetEmail(window.fbAuth, raw); showToast('📧 Письмо отправлено'); }
   catch(err){ document.getElementById('authError').textContent = err.message; }
 }
 
+// ─── ВЫХОД (исправлено) ───
 async function logout(){
-  if(!confirm('Выйти из аккаунта?')) return;
-  await window.fbSignOut(window.fbAuth); closeModal('editProfileModal'); closeModal('profileModal'); showToast('👋 Вы вышли');
+  const btn = document.getElementById('logoutBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Выходим...'; }
+  try {
+    await window.fbSignOut(window.fbAuth);
+    closeModal('editProfileModal');
+    closeModal('profileModal');
+    closeModal('adminModal');
+    showToast('👋 Вы вышли');
+  } catch(e){
+    showToast('❌ Ошибка выхода: ' + e.message);
+  } finally {
+    if(btn){ btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-out-alt"></i> Выйти из аккаунта'; }
+  }
 }
 
 window.addEventListener('auth-changed', async (e) => {
-  const user = e.detail; const authBtn = document.getElementById('authBtn'); const userBadge = document.getElementById('userBadge'); const adminBtn = document.getElementById('adminBtn');
+  const user = e.detail;
+  const authBtn = document.getElementById('authBtn');
+  const userBadge = document.getElementById('userBadge');
+  const adminBtn = document.getElementById('adminBtn');
   if(user){
     try {
-      currentUser = user; let profile = await loadProfile(user.uid);
-      if(!profile){ const local = getLocalStats(); profile = await createProfile(user, local); if(local.totalSeconds > 0) showToast('🎉 Статистика перенесена'); }
-      userProfile = profile; isAdmin = ADMIN_EMAILS.includes(user.email||'') || profile.role==='admin';
-      
-      // Синхронизация темы
+      currentUser = user;
+      let profile = await loadProfile(user.uid);
+      if(!profile){ const local = getLocalStats(); profile = await createProfile(user, local, emailToLogin(user.email||'')); }
+      userProfile = profile;
+      const emailLower = (user.email||'').toLowerCase();
+      const role = (profile.role||'user').toLowerCase();
+      isAdmin = ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(emailLower) || role === 'admin';
+      isModerator = role === 'moderator' || isAdmin;
+      // если почта админская, но роль не выставлена — выставим
+      if(ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(emailLower) && profile.role !== 'admin'){
+        try { await saveProfileField(user.uid, 'role', 'admin'); profile.role = 'admin'; } catch(e){}
+      }
       if (profile.theme && profile.theme !== currentTheme) {
         currentTheme = profile.theme;
         document.body.className = profile.theme;
@@ -622,28 +689,36 @@ window.addEventListener('auth-changed', async (e) => {
         try { localStorage.setItem('hato_theme', profile.theme); } catch(e){}
         document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
       }
-      
-      // Синхронизация избранного с Firebase
-      if (Array.isArray(profile.favorites) && profile.favorites.length >= 0) {
+      if (Array.isArray(profile.favorites)) {
         favorites = profile.favorites;
         try { localStorage.setItem('hato_favorites', JSON.stringify(favorites)); } catch(e){}
       } else if (favorites.length > 0) {
         try { await saveProfileField(user.uid, 'favorites', favorites); } catch(e){}
       }
-      
-      authBtn.classList.add('hidden'); userBadge.classList.remove('hidden'); updateUserBadge(); if(isAdmin) adminBtn.classList.remove('hidden');
+      authBtn.classList.add('hidden');
+      userBadge.classList.remove('hidden');
+      updateUserBadge();
+      if(isAdmin){ adminBtn.classList.remove('hidden'); adminBtn.title = 'Админка'; }
+      else if(isModerator){ adminBtn.classList.remove('hidden'); adminBtn.title = 'Модерация'; }
+      else { adminBtn.classList.add('hidden'); }
       renderStations(); doSync();
     } catch(err) {
-      console.error("Auth error:", err); showToast("⚠️ Ошибка профиля. Проверьте правила Firebase."); await window.fbSignOut(window.fbAuth);
+      console.error("Auth error:", err);
+      showToast("⚠️ Ошибка профиля. Проверьте правила Firebase.");
+      await window.fbSignOut(window.fbAuth);
     }
   } else {
-    currentUser = null; userProfile = null; isAdmin = false; authBtn.classList.remove('hidden'); userBadge.classList.add('hidden'); adminBtn.classList.add('hidden'); renderStations();
+    currentUser = null; userProfile = null; isAdmin = false; isModerator = false;
+    authBtn.classList.remove('hidden');
+    userBadge.classList.add('hidden');
+    adminBtn.classList.add('hidden');
+    renderStations();
   }
 });
 
 function updateUserBadge(){
   const av = document.getElementById('userAvatar'); const nm = document.getElementById('userName'); if(!userProfile) return;
-  nm.textContent = userProfile.nickname || 'Профиль';
+  nm.textContent = userProfile.nickname || userProfile.login || 'Профиль';
   av.innerHTML = avatarHTML(userProfile);
 }
 
@@ -657,7 +732,8 @@ const ACHIEVEMENTS = [
 ];
 
 function checkAchievements(){
-  if(!currentUser || !userProfile) return; const s = getStats(); const unlocked = new Set(s.unlocked||[]); let changed = false;
+  if(!currentUser || !userProfile) return;
+  const s = getStats(); const unlocked = new Set(s.unlocked||[]); let changed = false;
   ACHIEVEMENTS.forEach(a=>{ if(!unlocked.has(a.id) && a.check(s)){ unlocked.add(a.id); changed = true; const t = ACH_NAMES[a.id] || ['Достижение', '']; showToast('🏆 ' + a.icon + ' ' + t[0]); } });
   if(changed){ userProfile.unlocked = Array.from(unlocked); userProfile.achievementsCount = unlocked.size; doSync(); }
 }
@@ -766,7 +842,7 @@ function openLeaderboard(){
   if(leaderboardUnsubscribe) leaderboardUnsubscribe();
   const playersRef = window.fbRef(window.fbDb, 'players'); const q = window.fbQuery(playersRef, window.fbOrderByChild('totalSeconds'), window.fbLimitToLast(50));
   leaderboardUnsubscribe = window.fbOnValue(q, (snap)=>{
-    const players = []; snap.forEach(c=>{ const v = c.val(); if(v.email && !v.isBanned) players.push({id:c.key, ...v}); });
+    const players = []; snap.forEach(c=>{ const v = c.val(); if((v.email||v.login) && !v.isBanned) players.push({id:c.key, ...v}); });
     players.reverse(); renderLeaderboard(players);
   }, (err)=>{ content.innerHTML = '<div class="loading" style="color:#ff6b6b;">Ошибка: '+err.message+'</div>'; });
 }
@@ -775,7 +851,7 @@ function renderLeaderboard(players){
   const content = document.getElementById('leaderboardContent'); if(players.length===0){ content.innerHTML = '<div class="loading">Пока никого нет. Зарегистрируйтесь!</div>'; return; }
   const myUid = currentUser ? currentUser.uid : null; let html = '<div style="display:flex;flex-direction:column;gap:8px;">';
   players.forEach((p,i)=>{
-    const rank = i+1; const medal = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank+'.'; const isMe = p.id===myUid; const name = p.nickname || 'Аноним';
+    const rank = i+1; const medal = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank+'.'; const isMe = p.id===myUid; const name = p.nickname || p.login || 'Аноним';
     html += '<div class="lb-row'+(isMe?' is-me':'')+'" onclick="openProfileFromLeaderboard(\''+p.id+'\')"><span class="lb-rank">'+medal+'</span><div class="lb-avatar">'+avatarHTML(p)+'</div><span class="lb-name">'+escapeHtml(name)+(isMe?' (ты)':'')+'</span><span class="lb-time">'+formatTime(p.totalSeconds||0)+'</span><span class="lb-ach">🏆 '+(p.achievementsCount||0)+'</span></div>';
   });
   html += '</div>'; content.innerHTML = html;
@@ -830,7 +906,7 @@ async function openMyProfile(){
   const s = getStats();
   const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (s.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
   content.innerHTML = 
-    '<div class="profile-header"><div class="profile-avatar">'+avatarHTML(userProfile)+'</div><div class="profile-info"><h3>'+escapeHtml(userProfile.nickname||'Без ника')+'</h3><div class="profile-email">'+escapeHtml(userProfile.email||'')+'</div>'+(userProfile.bio ? '<div class="profile-bio">'+escapeHtml(userProfile.bio)+'</div>' : '')+'</div></div>'+
+    '<div class="profile-header"><div class="profile-avatar">'+avatarHTML(userProfile)+'</div><div class="profile-info"><h3>'+escapeHtml(userProfile.nickname||userProfile.login||'Без ника')+'</h3><div class="profile-email">'+escapeHtml(userProfile.email||userProfile.login||'')+'</div>'+(userProfile.bio ? '<div class="profile-bio">'+escapeHtml(userProfile.bio)+'</div>' : '')+'</div></div>'+
     '<div class="profile-stats"><div class="profile-stat"><div class="profile-stat-value">'+formatTime(s.totalSeconds||0)+'</div><div class="profile-stat-label">Прослушано</div></div><div class="profile-stat"><div class="profile-stat-value">'+(s.achievementsCount||0)+'</div><div class="profile-stat-label">Достижений</div></div><div class="profile-stat"><div class="profile-stat-value">'+(s.totalPlays||0)+'</div><div class="profile-stat-label">Запусков</div></div><div class="profile-stat"><div class="profile-stat-value">'+favorites.length+'</div><div class="profile-stat-label">Избранных</div></div></div>'+
     '<button class="btn-primary" onclick="openEditProfile()"><i class="fas fa-pen"></i> Редактировать профиль</button>'+
     '<h3>Топ станций по времени</h3>'+ renderTopStations(userProfile.perStationTime) +
@@ -845,7 +921,7 @@ async function openPublicProfile(uid){
   if(!p){ content.innerHTML = '<div class="loading">Профиль не найден</div>'; return; }
   const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (p.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
   content.innerHTML = 
-    '<div class="profile-header"><div class="profile-avatar">'+avatarHTML(p)+'</div><div class="profile-info"><h3>'+escapeHtml(p.nickname||'Аноним')+'</h3>'+(p.bio ? '<div class="profile-bio">'+escapeHtml(p.bio)+'</div>' : '')+'</div></div>'+
+    '<div class="profile-header"><div class="profile-avatar">'+avatarHTML(p)+'</div><div class="profile-info"><h3>'+escapeHtml(p.nickname||p.login||'Аноним')+'</h3>'+(p.bio ? '<div class="profile-bio">'+escapeHtml(p.bio)+'</div>' : '')+'</div></div>'+
     '<div class="profile-stats"><div class="profile-stat"><div class="profile-stat-value">'+formatTime(p.totalSeconds||0)+'</div><div class="profile-stat-label">Прослушано</div></div><div class="profile-stat"><div class="profile-stat-value">'+(p.achievementsCount||0)+'</div><div class="profile-stat-label">Достижений</div></div><div class="profile-stat"><div class="profile-stat-value">'+(p.totalPlays||0)+'</div><div class="profile-stat-label">Запусков</div></div><div class="profile-stat"><div class="profile-stat-value">'+(p.favoritesCount||0)+'</div><div class="profile-stat-label">Избранных</div></div></div>'+
     '<h3>Топ станций по времени</h3>'+ renderTopStations(p.perStationTime) +
     '<h3>Избранные станции</h3>'+ renderFavoriteStats(p.favorites) +
@@ -894,38 +970,154 @@ async function saveProfileChanges(){
 
 async function changePassword(){
   const np = document.getElementById('newPassword').value;
-  if(np.length < 6){ showToast('⚠️ Минимум 6 символов'); return; }
+  if(np.length < 4){ showToast('⚠️ Минимум 4 символа'); return; }
   try { await window.fbUpdatePassword(currentUser, np); document.getElementById('newPassword').value = ''; showToast('✅ Пароль обновлён'); }
   catch(e){ if(e.code==='auth/requires-recent-login') showToast('⚠️ Войдите заново и повторите'); else showToast('❌ '+e.message); }
 }
 
+// ─── АДМИНКА ───
 async function openAdmin(){
-  if(!isAdmin){ showToast('⛔ Нет доступа'); return; } openModal('adminModal'); await loadAdminUsers();
+  if(!isModerator){ showToast('⛔ Нет доступа'); return; }
+  openModal('adminModal'); await loadAdminUsers();
 }
 
 async function loadAdminUsers(){
   const content = document.getElementById('adminContent'); content.innerHTML = '<div class="loading">Загрузка...</div>';
-  try { const snap = await window.fbGet(window.fbRef(window.fbDb, 'players')); adminUsersCache = snap.val() || {}; renderAdminTable(); }
-  catch(e){ content.innerHTML = '<div class="loading" style="color:#ff6b6b;">'+e.message+'</div>'; }
+  try {
+    const snap = await window.fbGet(window.fbRef(window.fbDb, 'players'));
+    adminUsersCache = snap.val() || {};
+    renderAdminTable();
+  } catch(e){ content.innerHTML = '<div class="loading" style="color:#ff6b6b;">'+e.message+'</div>'; }
+}
+
+function roleBadge(role){
+  const r = (role||'user').toLowerCase();
+  if(r==='admin') return '<span class="role-badge admin">ADMIN</span>';
+  if(r==='moderator') return '<span class="role-badge moderator">MOD</span>';
+  return '<span class="role-badge user">USER</span>';
 }
 
 function renderAdminTable(){
-  const content = document.getElementById('adminContent'); const q = (document.getElementById('adminSearch').value||'').toLowerCase();
-  const all = Object.entries(adminUsersCache).filter(([uid, u])=>{ if(!u.email) return false; if(!q) return true; return (u.nickname||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q); });
-  if(all.length === 0){ content.innerHTML = '<div class="loading">Нет пользователей</div>'; return; }
-  let html = '<div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Ник</th><th>Email</th><th>Часы</th><th>Ачивки</th><th>Действия</th></tr></thead><tbody>';
-  all.forEach(([uid, u])=>{
-    const isBanned = u.isBanned;
-    html += '<tr'+(isBanned?' style="opacity:.5;"':'')+'><td>'+escapeHtml(u.nickname||'—')+'</td><td style="font-size:11px;">'+escapeHtml(u.email||'—')+'</td><td>'+((u.totalSeconds||0)/3600).toFixed(1)+' ч</td><td>'+(u.achievementsCount||0)+'</td><td style="white-space:nowrap;"><input class="admin-input" type="number" id="inp-'+uid+'" placeholder="±часы"><button class="admin-btn success" onclick="adminAddHours(\''+uid+'\')">+ч</button><button class="admin-btn danger" onclick="adminSubHours(\''+uid+'\')">−ч</button><input class="admin-input" type="number" id="ach-'+uid+'" placeholder="ачивки" style="margin-left:6px;"><button class="admin-btn" onclick="adminSetAch(\''+uid+'\')">=ach</button><button class="admin-btn '+(isBanned?'success':'danger')+'" onclick="adminToggleBan(\''+uid+'\','+!isBanned+')">'+(isBanned?'Разблок':'Блок')+'</button><button class="admin-btn danger" onclick="adminDelete(\''+uid+'\')">✕</button></td></tr>';
+  const content = document.getElementById('adminContent');
+  const q = (document.getElementById('adminSearch').value||'').toLowerCase();
+  const all = Object.entries(adminUsersCache).filter(([uid, u])=>{
+    if(!(u.email||u.login)) return false;
+    if(!q) return true;
+    return (u.nickname||'').toLowerCase().includes(q) || (u.login||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q);
   });
-  html += '</tbody></table></div>'; content.innerHTML = html;
+  if(all.length === 0){ content.innerHTML = '<div class="loading">Нет пользователей</div>'; return; }
+  let html = '<div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Ник</th><th>Логин/Email</th><th>Роль</th><th>Часы</th><th>Ачивки</th><th>Статус</th><th>Действия</th></tr></thead><tbody>';
+  all.forEach(([uid, u])=>{
+    const isBanned = !!u.isBanned;
+    const role = u.role||'user';
+    const canManageRoles = isAdmin; // только админ может менять роли
+    const roleButtons = canManageRoles ? (
+      '<button class="admin-btn moder" onclick="adminSetRole(\''+uid+'\',\'moderator\')">MOD</button>' +
+      '<button class="admin-btn" onclick="adminSetRole(\''+uid+'\',\'admin\')">ADMIN</button>' +
+      '<button class="admin-btn danger" onclick="adminSetRole(\''+uid+'\',\'user\')">USER</button>'
+    ) : '';
+    html += '<tr'+(isBanned?' style="opacity:.5;"':'')+'>'
+      + '<td>'+escapeHtml(u.nickname||'—')+'</td>'
+      + '<td style="font-size:11px;">'+escapeHtml(u.login||emailToLogin(u.email||'')||'—')+'<br><span style="color:var(--text-muted);">'+escapeHtml(u.email||'')+'</span></td>'
+      + '<td>'+roleBadge(role)+'</td>'
+      + '<td>'+((u.totalSeconds||0)/3600).toFixed(1)+' ч</td>'
+      + '<td><span id="achval-'+uid+'">'+(u.achievementsCount||0)+'</span></td>'
+      + '<td>'+(isBanned?'🚫':'✅')+'</td>'
+      + '<td style="white-space:nowrap;">'
+        + '<input class="admin-input" type="number" id="inp-'+uid+'" placeholder="±часы">'
+        + '<button class="admin-btn success" onclick="adminAddHours(\''+uid+'\')">+ч</button>'
+        + '<button class="admin-btn danger" onclick="adminSubHours(\''+uid+'\')">−ч</button>'
+        + '<input class="admin-input" type="number" id="ach-'+uid+'" placeholder="ачивки" style="margin-left:6px;">'
+        + '<button class="admin-btn" onclick="adminSetAch(\''+uid+'\')">=ach</button>'
+        + '<button class="admin-btn success" onclick="adminAddAch(\''+uid+'\',1)">+1🏆</button>'
+        + '<button class="admin-btn danger" onclick="adminAddAch(\''+uid+'\',-1)">−1🏆</button>'
+        + '<button class="admin-btn '+(isBanned?'success':'danger')+'" onclick="adminToggleBan(\''+uid+'\','+(!isBanned)+')">'+(isBanned?'Разблок':'Блок')+'</button>'
+        + roleButtons
+        + '<button class="admin-btn danger" onclick="adminDelete(\''+uid+'\')">✕</button>'
+      + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  content.innerHTML = html;
 }
 
-async function adminAddHours(uid){ const h = parseFloat(document.getElementById('inp-'+uid).value); if(!h || isNaN(h)) return; const u = adminUsersCache[uid]; const newSec = Math.max(0, (u.totalSeconds||0) + h*3600); await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec}); adminUsersCache[uid].totalSeconds = newSec; renderAdminTable(); showToast('✅ '+h+'ч начислено'); }
-async function adminSubHours(uid){ const h = parseFloat(document.getElementById('inp-'+uid).value); if(!h || isNaN(h)) return; const u = adminUsersCache[uid]; const newSec = Math.max(0, (u.totalSeconds||0) - h*3600); await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec}); adminUsersCache[uid].totalSeconds = newSec; renderAdminTable(); showToast('✅ '+h+'ч списано'); }
-async function adminSetAch(uid){ const a = parseInt(document.getElementById('ach-'+uid).value); if(isNaN(a) || a<0 || a>40) return; await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount:a}); adminUsersCache[uid].achievementsCount = a; renderAdminTable(); showToast('✅ Ачивки: '+a); }
-async function adminToggleBan(uid, ban){ await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {isBanned:ban}); adminUsersCache[uid].isBanned = ban; renderAdminTable(); showToast(ban?'🚫 Заблокирован':'✅ Разблокирован'); }
-async function adminDelete(uid){ if(!confirm('Удалить профиль?')) return; await window.fbRemove(window.fbRef(window.fbDb, 'players/'+uid)); delete adminUsersCache[uid]; renderAdminTable(); showToast('🗑️ Удалён'); }
+async function adminAddHours(uid){
+  const h = parseFloat(document.getElementById('inp-'+uid).value);
+  if(!h || isNaN(h)) { showToast('⚠️ Введите число часов'); return; }
+  try {
+    const u = adminUsersCache[uid];
+    const newSec = Math.max(0, (u.totalSeconds||0) + h*3600);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec});
+    adminUsersCache[uid].totalSeconds = newSec;
+    renderAdminTable();
+    showToast('✅ '+h+'ч начислено');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminSubHours(uid){
+  const h = parseFloat(document.getElementById('inp-'+uid).value);
+  if(!h || isNaN(h)) { showToast('⚠️ Введите число часов'); return; }
+  try {
+    const u = adminUsersCache[uid];
+    const newSec = Math.max(0, (u.totalSeconds||0) - h*3600);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {totalSeconds:newSec});
+    adminUsersCache[uid].totalSeconds = newSec;
+    renderAdminTable();
+    showToast('✅ '+h+'ч списано');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminSetAch(uid){
+  const a = parseInt(document.getElementById('ach-'+uid).value);
+  if(isNaN(a) || a<0 || a>ACHIEVEMENTS.length) { showToast('⚠️ Некорректное число'); return; }
+  try {
+    // синхронизируем unlocked с числом
+    const allIds = ACHIEVEMENTS.map(x=>x.id);
+    const newUnlocked = allIds.slice(0, a);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: a, unlocked: newUnlocked});
+    adminUsersCache[uid].achievementsCount = a;
+    adminUsersCache[uid].unlocked = newUnlocked;
+    renderAdminTable();
+    showToast('✅ Ачивки: '+a);
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminAddAch(uid, delta){
+  try {
+    const u = adminUsersCache[uid];
+    let cur = u.achievementsCount||0;
+    let next = Math.max(0, Math.min(ACHIEVEMENTS.length, cur + delta));
+    const allIds = ACHIEVEMENTS.map(x=>x.id);
+    const newUnlocked = allIds.slice(0, next);
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: next, unlocked: newUnlocked});
+    adminUsersCache[uid].achievementsCount = next;
+    adminUsersCache[uid].unlocked = newUnlocked;
+    renderAdminTable();
+    showToast('✅ Ачивки: '+next);
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminToggleBan(uid, ban){
+  try {
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {isBanned:ban});
+    adminUsersCache[uid].isBanned = ban;
+    renderAdminTable();
+    showToast(ban?'🚫 Заблокирован':'✅ Разблокирован');
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminSetRole(uid, role){
+  if(!isAdmin){ showToast('⛔ Только админ может менять роли'); return; }
+  try {
+    await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {role: role});
+    adminUsersCache[uid].role = role;
+    renderAdminTable();
+    showToast('✅ Роль: '+role);
+  } catch(e){ showToast('❌ '+e.message); }
+}
+async function adminDelete(uid){
+  if(!confirm('Удалить профиль?')) return;
+  try {
+    await window.fbRemove(window.fbRef(window.fbDb, 'players/'+uid));
+    delete adminUsersCache[uid];
+    renderAdminTable();
+    showToast('🗑️ Удалён');
+  } catch(e){ showToast('❌ '+e.message); }
+}
 
 function openStatsModal(){
   if(!currentUser){ showToast('🔒 Войдите'); openModal('authModal'); return; }
@@ -968,7 +1160,7 @@ function setLang(l,ev){ if(ev) ev.stopPropagation(); currentLang = l; try{ local
 
 document.getElementById('searchInput').addEventListener('input', (e)=>{ currentSearch = e.target.value; if(currentSearch.trim()){ searchedThisSession = true; checkAchievements(); } renderStations(); });
 document.getElementById('langBtn').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('active'); });
-document.addEventListener('click', ()=>{ document.getElementById('langMenu').classList.remove('active'); document.getElementById('sleepMenu').classList.remove('active'); });
+document.addEventListener('click', ()=>{ const lm = document.getElementById('langMenu'); if(lm) lm.classList.remove('active'); const sm = document.getElementById('sleepMenu'); if(sm) sm.classList.remove('active'); });
 
 document.getElementById('authBtn').addEventListener('click', ()=>{ openModal('authModal'); switchAuthTab('login'); });
 document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
