@@ -52,7 +52,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .search-box:focus{border-color:var(--accent);}
 .icon-btn{background:var(--panel-bg);border:2px solid var(--panel-border);color:var(--gold);width:44px;height:44px;flex-shrink:0;border-radius:var(--card-radius);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:.2s;box-shadow:var(--glow);position:relative;text-decoration:none;}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.05);}
-.icon-btn.hidden{display:none;}
+.icon-btn.hidden{display:none !important;}
 .lang-wrap{position:relative;display:flex;align-items:center;}
 .lang-menu{display:none;position:absolute;top:110%;right:0;background:var(--panel-bg);border:2px solid var(--panel-border);border-radius:var(--card-radius);padding:5px;z-index:3000;box-shadow:var(--glow);min-width:140px;flex-direction:column;}
 .lang-menu.active{display:flex;}
@@ -295,6 +295,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
       <div class="user-avatar" id="userAvatar">?</div>
       <div class="user-name" id="userName">Гость</div>
     </div>
+    <button class="icon-btn hidden" id="logoutBtnHeader" title="Выйти"><i class="fas fa-sign-out-alt"></i></button>
     <button class="icon-btn" id="authBtn" title="Войти / Регистрация"><i class="fas fa-user"></i></button>
   </div>
 </header>
@@ -367,7 +368,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
     <div id="emojiPicker" class="emoji-picker"></div>
     <h3>Профиль</h3>
     <input type="text" id="editNickname" class="input-field" placeholder="Никнейм" maxlength="20">
-    <textarea id="editBio" class="input-field" placeholder="Контактная информация (Telegram, Discord, что угодно)" rows="3" maxlength="300" style="resize:vertical;"></textarea>
+    <textarea id="editBio" class="input-field" placeholder="Контактная информация" rows="3" maxlength="300" style="resize:vertical;"></textarea>
     <button class="btn-primary" onclick="saveProfileChanges()">Сохранить</button>
     <h3 style="margin-top:24px;">Сменить пароль</h3>
     <input type="password" id="newPassword" class="input-field" placeholder="Новый пароль (от 4 символов)" autocomplete="new-password">
@@ -560,7 +561,6 @@ function getLocalStats(){
 
 async function loadProfile(uid){ try { const snap = await window.fbGet(window.fbRef(window.fbDb, 'players/'+uid)); return snap.val() || null; } catch(e){ return null; } }
 
-// ─── РЕГИСТРАЦИЯ / ЛОГИН ───
 function isEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
 function loginToEmail(login){ return isEmail(login) ? login : (login.toLowerCase().replace(/[^a-z0-9_.-]/g,'') + LOGIN_DOMAIN); }
 function emailToLogin(email){ if(!email) return ''; return email.endsWith(LOGIN_DOMAIN) ? email.slice(0, -LOGIN_DOMAIN.length) : email; }
@@ -572,7 +572,7 @@ async function createProfile(user, localStats, realLogin){
     nickname: realLogin || (user.email ? user.email.split('@')[0].substring(0,20) : 'Слушатель'),
     bio: '', photoURL: '🦊', theme: currentTheme,
     favorites: favorites.slice(), registeredAt: Date.now(), isBanned: false,
-    role: ADMIN_EMAILS.includes((user.email||'').toLowerCase()) ? 'admin' : 'user',
+    role: ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((user.email||'').toLowerCase()) ? 'admin' : 'user',
     totalSeconds: localStats.totalSeconds||0, achievementsCount: (localStats.unlocked||[]).length,
     totalPlays: localStats.totalPlays||0, uniqueStationsCount: (localStats.uniqueStations||[]).length,
     favoritesCount: favorites.length, activeDaysCount: (localStats.activeDays||[]).length,
@@ -611,10 +611,8 @@ async function submitAuth(){
   try {
     if(window._authMode === 'register'){
       const cred = await window.fbCreateUser(window.fbAuth, emailForAuth, password);
-      // создаём профиль сразу с логином
       const local = getLocalStats();
-      const prof = await createProfile(cred.user, local, isEmail(raw) ? raw.split('@')[0] : raw);
-      userProfile = prof;
+      await createProfile(cred.user, local, isEmail(raw) ? raw.split('@')[0] : raw);
     } else {
       await window.fbSignIn(window.fbAuth, emailForAuth, password);
     }
@@ -646,7 +644,6 @@ async function resetPassword(){
   catch(err){ document.getElementById('authError').textContent = err.message; }
 }
 
-// ─── ВЫХОД (исправлено) ───
 async function logout(){
   const btn = document.getElementById('logoutBtn');
   if(btn){ btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Выходим...'; }
@@ -668,6 +665,7 @@ window.addEventListener('auth-changed', async (e) => {
   const authBtn = document.getElementById('authBtn');
   const userBadge = document.getElementById('userBadge');
   const adminBtn = document.getElementById('adminBtn');
+  const logoutHeader = document.getElementById('logoutBtnHeader');
   if(user){
     try {
       currentUser = user;
@@ -676,12 +674,15 @@ window.addEventListener('auth-changed', async (e) => {
       userProfile = profile;
       const emailLower = (user.email||'').toLowerCase();
       const role = (profile.role||'user').toLowerCase();
-      isAdmin = ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(emailLower) || role === 'admin';
-      isModerator = role === 'moderator' || isAdmin;
-      // если почта админская, но роль не выставлена — выставим
-      if(ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(emailLower) && profile.role !== 'admin'){
-        try { await saveProfileField(user.uid, 'role', 'admin'); profile.role = 'admin'; } catch(e){}
+      const isMainAdmin = ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(emailLower);
+      // принудительно выдаём роль главному админу
+      if(isMainAdmin && role !== 'admin'){
+        try { await saveProfileField(user.uid, 'role', 'admin'); profile.role = 'admin'; userProfile.role = 'admin'; } catch(e){}
       }
+      isAdmin = isMainAdmin || (profile.role||'').toLowerCase() === 'admin';
+      isModerator = isAdmin || (profile.role||'').toLowerCase() === 'moderator';
+
+      // применяем тему
       if (profile.theme && profile.theme !== currentTheme) {
         currentTheme = profile.theme;
         document.body.className = profile.theme;
@@ -689,18 +690,23 @@ window.addEventListener('auth-changed', async (e) => {
         try { localStorage.setItem('hato_theme', profile.theme); } catch(e){}
         document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
       }
+      // синхронизация избранного
       if (Array.isArray(profile.favorites)) {
         favorites = profile.favorites;
         try { localStorage.setItem('hato_favorites', JSON.stringify(favorites)); } catch(e){}
       } else if (favorites.length > 0) {
         try { await saveProfileField(user.uid, 'favorites', favorites); } catch(e){}
       }
+
       authBtn.classList.add('hidden');
       userBadge.classList.remove('hidden');
+      logoutHeader.classList.remove('hidden');
       updateUserBadge();
-      if(isAdmin){ adminBtn.classList.remove('hidden'); adminBtn.title = 'Админка'; }
-      else if(isModerator){ adminBtn.classList.remove('hidden'); adminBtn.title = 'Модерация'; }
+
+      // ⚠️ ВАЖНО: показываем щит для главного админа ВСЕГДА
+      if(isMainAdmin || isAdmin || isModerator){ adminBtn.classList.remove('hidden'); }
       else { adminBtn.classList.add('hidden'); }
+
       renderStations(); doSync();
     } catch(err) {
       console.error("Auth error:", err);
@@ -711,6 +717,7 @@ window.addEventListener('auth-changed', async (e) => {
     currentUser = null; userProfile = null; isAdmin = false; isModerator = false;
     authBtn.classList.remove('hidden');
     userBadge.classList.add('hidden');
+    logoutHeader.classList.add('hidden');
     adminBtn.classList.add('hidden');
     renderStations();
   }
@@ -785,6 +792,15 @@ function showToast(msg){ const el = document.createElement('div'); el.className 
 
 function closeModal(id){ document.getElementById(id).classList.remove('active'); }
 function openModal(id){ document.getElementById(id).classList.add('active'); }
+
+// ─── Закрытие модалок по клику вне окна ───
+document.querySelectorAll('.settings-modal').forEach(modal=>{
+  modal.addEventListener('click', (e)=>{
+    if(e.target === modal){ // клик именно по фону, не по контенту
+      modal.classList.remove('active');
+    }
+  });
+});
 
 function renderStations(){
   const grid = document.getElementById('stationsGrid'); const q = currentSearch.toLowerCase().trim(); let list = STATIONS;
@@ -1010,7 +1026,7 @@ function renderAdminTable(){
   all.forEach(([uid, u])=>{
     const isBanned = !!u.isBanned;
     const role = u.role||'user';
-    const canManageRoles = isAdmin; // только админ может менять роли
+    const canManageRoles = isAdmin;
     const roleButtons = canManageRoles ? (
       '<button class="admin-btn moder" onclick="adminSetRole(\''+uid+'\',\'moderator\')">MOD</button>' +
       '<button class="admin-btn" onclick="adminSetRole(\''+uid+'\',\'admin\')">ADMIN</button>' +
@@ -1068,7 +1084,6 @@ async function adminSetAch(uid){
   const a = parseInt(document.getElementById('ach-'+uid).value);
   if(isNaN(a) || a<0 || a>ACHIEVEMENTS.length) { showToast('⚠️ Некорректное число'); return; }
   try {
-    // синхронизируем unlocked с числом
     const allIds = ACHIEVEMENTS.map(x=>x.id);
     const newUnlocked = allIds.slice(0, a);
     await window.fbUpdate(window.fbRef(window.fbDb, 'players/'+uid), {achievementsCount: a, unlocked: newUnlocked});
@@ -1163,12 +1178,42 @@ document.getElementById('langBtn').addEventListener('click', (e)=>{ e.stopPropag
 document.addEventListener('click', ()=>{ const lm = document.getElementById('langMenu'); if(lm) lm.classList.remove('active'); const sm = document.getElementById('sleepMenu'); if(sm) sm.classList.remove('active'); });
 
 document.getElementById('authBtn').addEventListener('click', ()=>{ openModal('authModal'); switchAuthTab('login'); });
+document.getElementById('logoutBtnHeader').addEventListener('click', ()=>{ logout(); });
 document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
 document.getElementById('statsBtn').addEventListener('click', openStatsModal);
 document.getElementById('adminBtn').addEventListener('click', openAdmin);
 document.getElementById('settingsBtn').addEventListener('click', ()=>{ renderThemeGrid(); openModal('settingsModal'); });
 document.getElementById('shareBtn').addEventListener('click', ()=>{ document.getElementById('shareUrlInput').value = SHARE_URL; openModal('shareModal'); if(currentUser && userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; checkAchievements(); doSync(); } });
-document.getElementById('fullscreenBtn').addEventListener('click', ()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+
+// ─── ПОЛНОЭКРАННЫЙ РЕЖИМ (исправлено) ───
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+function updateFullscreenIcon(){
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+  fullscreenBtn.innerHTML = isFs ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+}
+fullscreenBtn.addEventListener('click', async ()=>{
+  try {
+    const doc = document;
+    const el = doc.documentElement;
+    const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+    if(!isFs){
+      if(el.requestFullscreen) await el.requestFullscreen();
+      else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if(el.mozRequestFullScreen) el.mozRequestFullScreen();
+      else if(el.msRequestFullscreen) el.msRequestFullscreen();
+    } else {
+      if(doc.exitFullscreen) await doc.exitFullscreen();
+      else if(doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      else if(doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+      else if(doc.msExitFullscreen) doc.msExitFullscreen();
+    }
+    updateFullscreenIcon();
+  } catch(e){ showToast('⚠️ Полный экран: ' + e.message); }
+});
+['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(ev=>{
+  document.addEventListener(ev, updateFullscreenIcon);
+});
+
 function copyShareUrl(){ const inp = document.getElementById('shareUrlInput'); inp.select(); try{ document.execCommand('copy'); showToast('🔗 Скопировано'); }catch(e){} }
 
 document.getElementById('bpPlayBtn').addEventListener('click', ()=>{ const audio = document.getElementById('inlineAudio'); if(!activeStationId) return; if(audio.paused) audio.play().catch(()=>{}); else audio.pause(); });
