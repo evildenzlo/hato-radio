@@ -257,7 +257,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
     HATORADIO
   </div>
   <div class="header-controls">
-    <input type="text" id="searchInput" class="search-box" placeholder="Поиск...">
+    <input type="search" id="searchInput" class="search-box" placeholder="Поиск..." autocomplete="off">
     <div class="lang-wrap">
       <button class="icon-btn" id="langBtn" title="Язык">🇷🇺</button>
       <div class="lang-menu" id="langMenu">
@@ -316,11 +316,13 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
       <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Вход</button>
       <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Регистрация</button>
     </div>
-    <input type="email" id="authEmail" class="input-field" placeholder="Email" autocomplete="email">
-    <input type="password" id="authPassword" class="input-field" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password">
-    <input type="password" id="authPassword2" class="input-field" placeholder="Повторите пароль" style="display:none;" autocomplete="new-password">
-    <button class="btn-primary" id="authSubmitBtn" onclick="submitAuth()">Войти</button>
-    <button class="btn-secondary" id="forgotPasswordBtn" onclick="resetPassword()">Забыли пароль?</button>
+    <form onsubmit="event.preventDefault(); submitAuth();">
+      <input type="email" id="authEmail" class="input-field" placeholder="Email" autocomplete="email" name="email">
+      <input type="password" id="authPassword" class="input-field" placeholder="Пароль (минимум 6 символов)" autocomplete="current-password" name="password">
+      <input type="password" id="authPassword2" class="input-field" placeholder="Повторите пароль" style="display:none;" autocomplete="new-password" name="password2">
+      <button type="submit" class="btn-primary" id="authSubmitBtn">Войти</button>
+    </form>
+    <button type="button" class="btn-secondary" id="forgotPasswordBtn" onclick="resetPassword()">Забыли пароль?</button>
     <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--text-muted);"><div id="authError" style="color:#ff6b6b;min-height:18px;"></div></div>
   </div>
 </div>
@@ -499,7 +501,6 @@ const ACH_NAMES = {
   night_legend:["Ночная легенда","10ч ночью"],achievement_hunter:["Охотник","15 ачивок"],fifty_hours:["50 часов","50ч"],marathon_ultra:["Ультрамарафон","8ч"],
   days_30:["Месяц с радио","30 дней"],all_stations:["Вселенная","Все станции"],achievement_master:["Мастер","30 ачивок"],hundred_hours:["Сотка","100ч"],completionist:["Легенда","Всё остальное"]
 };
-
 const STATIONS_RAW = [
   {slug:'novoe_radio',icon:'📻',ru:'Новое Радио'},{slug:'rr_main',icon:'🎵',ru:'Рекорд'},{slug:'rus',icon:'🇷🇺',ru:'Русские Миксы'},
   {slug:'naft',icon:'📼',ru:'Нафталин FM'},{slug:'alltimers',icon:'⏳',ru:'Хиты Всех Времен'},{slug:'sd90',icon:'🕺',ru:'Супердискотека 90-х'},
@@ -598,6 +599,10 @@ async function submitAuth(){
   try {
     if(window._authMode === 'register'){ await window.fbCreateUser(window.fbAuth, email, password); }
     else { await window.fbSignIn(window.fbAuth, email, password); }
+    // Очистка полей после успеха
+    document.getElementById('authEmail').value = '';
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authPassword2').value = '';
     closeModal('authModal');
   } catch(err){
     const msgs = { 'auth/email-already-in-use':'Этот email уже используется', 'auth/user-not-found':'Пользователь не найден', 'auth/wrong-password':'Неверный пароль', 'auth/invalid-email':'Неверный email', 'auth/weak-password':'Слабый пароль', 'auth/too-many-requests':'Слишком много попыток' };
