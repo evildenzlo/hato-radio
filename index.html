@@ -342,7 +342,6 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
     <i class="fas fa-volume-down" id="bpMute" onclick="toggleMute()"></i>
     <input type="range" id="bpVolumeSlider" min="0" max="100" value="15" oninput="handleVolumeChange(this.value)">
   </div>
-  <!-- .bp-clock removed -->
   <audio id="inlineAudio" preload="none" crossorigin="anonymous"></audio>
 </div>
 
@@ -703,17 +702,13 @@ try {
   if(t){ currentTheme=t; document.body.className=t; document.documentElement.className=t; }
   const l = localStorage.getItem('hato_lang'); if(l) currentLang=l;
   const f = JSON.parse(localStorage.getItem('hato_favorites')||'[]'); if(Array.isArray(f)) favorites=f;
-  // Восстанавливаем сохранённую громкость
   const savedVol = localStorage.getItem('hato_volume');
   if (savedVol !== null) {
     const v = parseFloat(savedVol);
-    if (!isNaN(v) && v >= 0 && v <= 1) {
-      currentVolume = v;
-    }
+    if (!isNaN(v) && v >= 0 && v <= 1) { currentVolume = v; }
   }
   const savedMute = localStorage.getItem('hato_muted');
   if (savedMute === 'true') isMuted = true;
-  // Восстанавливаем настройки эквалайзера
   const savedEqPreset = localStorage.getItem('hato_eq_preset');
   if (savedEqPreset) currentEqPreset = savedEqPreset;
 } catch(e){}
@@ -878,6 +873,8 @@ window.addEventListener('auth-changed', async (e) => {
       if(isAdmin || isModerator){ window.applyAdminShield(user.email); }
 
       renderStations(); doSync();
+      // ПРИНУДИТЕЛЬНАЯ ПРОВЕРКА ДОСТИЖЕНИЙ ПОСЛЕ ЗАГРУЗКИ ПРОФИЛЯ
+      setTimeout(() => { checkAchievements(); }, 500);
     } catch(err) {
       console.error("Auth error:", err);
       if(ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((user.email||'').toLowerCase())){
@@ -1075,7 +1072,6 @@ function ensureAudio(){
     gainNode = audioCtx.createGain(); gainNode.gain.value=currentVolume;
     audioSource.connect(low); low.connect(mid); mid.connect(high); high.connect(gainNode); gainNode.connect(audioCtx.destination);
     eqFilters = [low,mid,high];
-    // Применяем сохранённые настройки эквалайзера
     const savedLow = localStorage.getItem('hato_eq_low');
     const savedMid = localStorage.getItem('hato_eq_mid');
     const savedHigh = localStorage.getItem('hato_eq_high');
@@ -1087,11 +1083,9 @@ function ensureAudio(){
 
 function setVolume(v){
   currentVolume = v;
-  // Используем квадратичную кривую для более плавного и тихого звука на низких значениях
   const effectiveVolume = v * v;
   if(gainNode && audioCtx){ gainNode.gain.cancelScheduledValues(audioCtx.currentTime); gainNode.gain.setTargetAtTime(isMuted?0:effectiveVolume, audioCtx.currentTime, 0.05); }
   else { document.getElementById('inlineAudio').volume = isMuted?0:effectiveVolume; }
-  // Сохраняем громкость
   try { localStorage.setItem('hato_volume', v.toString()); } catch(e){}
 }
 
@@ -1177,6 +1171,8 @@ async function openMyProfile(){
   openModal('profileModal'); const content = document.getElementById('myProfileContent'); content.innerHTML = '<div class="loading">Загрузка...</div>';
   userProfile = await loadProfile(currentUser.uid);
   if(!userProfile){ content.innerHTML = '<div class="loading">Профиль не найден</div>'; return; }
+  // Принудительная проверка достижений при открытии профиля
+  checkAchievements();
   const s = getStats();
   const achHtml = ACHIEVEMENTS.map(a=>{ const unlocked = (s.unlocked||[]).includes(a.id); const t = ACH_NAMES[a.id]||['','']; return '<div class="achievement '+(unlocked?'unlocked':'locked')+'"><div class="ach-icon">'+(unlocked?a.icon:'🔒')+'</div><div class="ach-name">'+t[0]+'</div><div class="ach-desc">'+t[1]+'</div></div>'; }).join('');
   content.innerHTML = 
@@ -1317,7 +1313,6 @@ async function adminDeleteUser(uid){
 
 function openSettings(){
   openModal('settingsModal'); renderThemeGrid();
-  // Восстанавливаем значения слайдеров из localStorage
   const low = localStorage.getItem('hato_eq_low');
   const mid = localStorage.getItem('hato_eq_mid');
   const high = localStorage.getItem('hato_eq_high');
@@ -1325,7 +1320,6 @@ function openSettings(){
   document.getElementById('eqMid').value = mid !== null ? mid : 0;
   document.getElementById('eqHigh').value = high !== null ? high : 0;
   updateEqLabels();
-  // Восстанавливаем активный пресет
   const savedPreset = localStorage.getItem('hato_eq_preset') || 'flat';
   document.querySelectorAll('.eq-preset-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.preset === savedPreset);
@@ -1356,7 +1350,6 @@ document.querySelectorAll('.eq-preset-btn').forEach(btn=>{
     document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
     const p = EQ_PRESETS[btn.dataset.preset]; if(!p) return;
     document.getElementById('eqLow').value = p[0]; document.getElementById('eqMid').value = p[1]; document.getElementById('eqHigh').value = p[2]; applyEq(p[0],p[1],p[2]);
-    // Сохраняем выбранный пресет
     currentEqPreset = btn.dataset.preset;
     try { localStorage.setItem('hato_eq_preset', currentEqPreset); } catch(e){}
   });
@@ -1387,7 +1380,6 @@ function updateEqLabels(){
   el.addEventListener('input', ()=>{ applyEq(+document.getElementById('eqLow').value, +document.getElementById('eqMid').value, +document.getElementById('eqHigh').value); });
 });
 
-// --- Кнопка "Поделиться" — сразу копирует ссылку в буфер обмена ---
 function copyShareUrl(){
   const url = SHARE_URL;
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1450,7 +1442,6 @@ function setLang(lang, ev){
   checkAchievements();
 }
 
-// --- Глобальные функции для управления плеером (для работы в standalone-окне) ---
 window.togglePlayPause = function() {
   const audio = document.getElementById('inlineAudio');
   if (audio.paused) {
@@ -1485,7 +1476,6 @@ window.handleVolumeChange = function(value) {
   document.getElementById('bpMute').className = isMuted ? 'fas fa-volume-mute' : (currentVolume < 0.5 ? 'fas fa-volume-down' : 'fas fa-volume-up');
 };
 
-// --- Инициализация элементов плеера ---
 const bpAudio = document.getElementById('inlineAudio');
 bpAudio.addEventListener('play', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
 bpAudio.addEventListener('pause', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
@@ -1507,8 +1497,6 @@ function setSleepTimer(minutes){
   update(); sleepInterval = setInterval(update, 1000);
   showToast('⏰ Таймер сна: '+minutes+' мин');
 }
-
-// Часы удалены — больше нет обновления времени в правом нижнем углу
 
 if(userProfile){ userProfile.eqUsed = true; }
 
