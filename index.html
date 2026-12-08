@@ -452,6 +452,23 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 <div id="toastContainer"></div>
 
 <script>
+(function(){
+  // === about:blank breakout ===
+  try {
+    if (window.self !== window.top) {
+      var w = window.open('about:blank', '_blank');
+      if (w) {
+        var html = '<!DOCTYPE html>' + document.documentElement.outerHTML;
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+        try { w.focus(); } catch(e){}
+        console.log('[HatoRadio] Opened in about:blank window');
+      }
+    }
+  } catch(e) { console.warn('[HatoRadio] about:blank failed:', e); }
+})();
+
 window.HATO_ADMIN_EMAILS = ['evildenzlo@gmail.com'];
 
 window.applyAdminShield = function(email){
