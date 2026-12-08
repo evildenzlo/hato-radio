@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>HatoRadio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@
 
 *{margin:0;padding:0;box-sizing:border-box;}
 html{background-color:var(--bg-main,#1f140e);min-height:100%;}
-body{font-family:var(--font-body);background-color:var(--bg-main);background-image:var(--bg-pattern);background-size:var(--bg-pattern-size,100% 100%);color:var(--text-main);min-height:100vh;padding:20px 20px 250px 20px;font-size:17px;transition:background .3s,color .3s;}
+body{font-family:var(--font-body);background-color:var(--bg-main);background-image:var(--bg-pattern);background-size:var(--bg-pattern-size,100% 100%);color:var(--text-main);min-height:100vh;padding:20px 20px 280px 20px;font-size:17px;transition:background .3s,color .3s;}
 body.standalone-mode{padding-bottom:20px;}
 body.standalone-mode .hide-in-standalone{display:none !important;}
 .close-standalone-btn{display:none !important;}
@@ -89,7 +89,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .card:hover .fav-btn{opacity:1;}
 .fav-btn.active{opacity:1;filter:drop-shadow(0 0 5px var(--accent));}
 
-.bottom-player{position:fixed;bottom:0;left:0;width:100%;background:var(--panel-bg);border-top:2px solid var(--panel-border);padding:15px 30px;display:flex;align-items:center;gap:20px;z-index:1000;box-shadow:0 -10px 30px rgba(0,0,0,.1);backdrop-filter:blur(15px);transition:transform .3s ease;padding-bottom:calc(15px + env(safe-area-inset-bottom,0));}
+.bottom-player{position:fixed;bottom:0;left:0;width:100%;background:var(--panel-bg);border-top:2px solid var(--panel-border);padding:15px 30px;display:flex;align-items:center;gap:20px;z-index:1000;box-shadow:0 -10px 30px rgba(0,0,0,.1);backdrop-filter:blur(15px);transition:transform .3s ease;padding-bottom:calc(15px + env(safe-area-inset-bottom, 16px));}
 .bottom-player.hidden{transform:translateY(100%);}
 .bp-info{flex:0 0 220px;min-width:180px;}
 .bp-station{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;font-family:var(--font-mono);display:flex;align-items:center;}
@@ -98,11 +98,11 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.8);}}
 .bp-name{font-size:20px;font-weight:700;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-title);}
 .bp-controls{display:flex;align-items:center;gap:12px;flex-shrink:0;}
-.bp-ctrl-btn{width:40px;height:40px;border-radius:50%;background:var(--panel-hover);border:2px solid var(--panel-border);color:var(--text-main);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;position:relative;}
+.bp-ctrl-btn{width:44px;height:44px;border-radius:50%;background:var(--panel-hover);border:2px solid var(--panel-border);color:var(--text-main);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;position:relative;flex-shrink:0;}
 .bp-ctrl-btn:hover{border-color:var(--accent);color:var(--accent);}
 .bp-ctrl-btn.sleep-active{border-color:var(--accent);color:var(--accent);box-shadow:0 0 10px var(--accent);}
 .sleep-badge{position:absolute;top:-4px;right:-4px;background:var(--accent);color:#fff;font-size:9px;padding:1px 4px;border-radius:8px;font-family:var(--font-mono);font-weight:700;min-width:14px;text-align:center;}
-.bp-play-btn{width:55px;height:55px;border-radius:50%;background:var(--accent);border:2px solid var(--gold);color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;box-shadow:var(--glow);}
+.bp-play-btn{width:58px;height:58px;border-radius:50%;background:var(--accent);border:2px solid var(--gold);color:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;box-shadow:var(--glow);flex-shrink:0;}
 .bp-play-btn:hover{transform:scale(1.05);background:var(--accent-hover);}
 .theme-monochrome .bp-play-btn{color:#000;}
 .sleep-wrap{position:relative;display:flex;align-items:center;}
@@ -111,9 +111,9 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .sleep-menu div{padding:8px 12px;cursor:pointer;border-radius:4px;font-family:var(--font-body);font-size:15px;color:var(--text-main);transition:.2s;}
 .sleep-menu div:hover{background:var(--panel-hover);color:var(--accent);}
 .bp-volume{display:flex;align-items:center;gap:12px;flex:1;min-width:150px;}
-.bp-volume i{color:var(--gold);cursor:pointer;font-size:20px;}
-.bp-volume input[type="range"]{-webkit-appearance:none;width:100%;height:6px;background:var(--panel-border);border-radius:3px;outline:none;cursor:pointer;}
-.bp-volume input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:var(--glow);}
+.bp-volume i{color:var(--gold);cursor:pointer;font-size:22px;flex-shrink:0;}
+.bp-volume input[type="range"]{-webkit-appearance:none;width:100%;height:8px;background:var(--panel-border);border-radius:4px;outline:none;cursor:pointer;}
+.bp-volume input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:var(--glow);}
 /* .bp-clock removed */
 #inlineAudio{display:none;}
 
@@ -201,7 +201,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .fav-mini .fav-mini-emoji{font-size:20px;flex-shrink:0;}
 .fav-mini .fav-mini-name{font-size:13px;font-weight:600;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-#toastContainer{position:fixed;bottom:calc(105px + env(safe-area-inset-bottom,0));right:20px;z-index:5000;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:calc(100% - 40px);}
+#toastContainer{position:fixed;bottom:calc(140px + env(safe-area-inset-bottom, 16px));right:20px;z-index:5000;display:flex;flex-direction:column;gap:10px;pointer-events:none;max-width:calc(100% - 40px);}
 .toast{background:var(--panel-bg);border:2px solid var(--accent);color:var(--text-main);padding:12px 18px;border-radius:var(--card-radius);box-shadow:0 10px 30px rgba(0,0,0,.4),var(--glow);font-family:var(--font-body);font-size:14px;font-weight:600;transform:translateX(120%);opacity:0;transition:transform .3s ease,opacity .3s ease;max-width:320px;}
 .toast.show{transform:translateX(0);opacity:1;}
 
@@ -235,7 +235,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .loading{padding:30px;text-align:center;color:var(--text-muted);font-style:italic;}
 
 @media (max-width:768px){
-  body{padding:15px 15px 230px 15px;font-size:15px;}
+  body{padding:15px 15px 300px 15px;font-size:15px;}
   header{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:15px;margin-bottom:15px;}
   .logo{justify-content:center;font-size:26px;gap:10px;}
   .logo svg{width:32px;height:32px;}
@@ -252,19 +252,33 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
   .card-icon-wrap img{width:42px;height:42px;}
   .card-icon-wrap .emoji{font-size:30px;}
   .name{font-size:13px;}
-  .bottom-player{flex-wrap:wrap;padding:12px 15px 20px 15px;gap:10px;justify-content:center;}
+  /* Плеер на мобильных: делаем компактнее и поднимаем выше */
+  .bottom-player{
+    flex-wrap:wrap;
+    padding:10px 12px 18px 12px;
+    gap:8px;
+    justify-content:center;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom, 20px));
+  }
   .bp-info{flex:1 1 100%;text-align:center;}
   .bp-station{font-size:10px;justify-content:center;}
-  .bp-name{font-size:16px;}
+  .bp-name{font-size:15px;}
   .bp-controls{flex:0 0 auto;gap:8px;}
-  .bp-ctrl-btn{width:34px;height:34px;font-size:.85rem;}
-  .bp-play-btn{width:48px;height:48px;font-size:1.05rem;}
-  .bp-volume{flex:1;min-width:80px;max-width:140px;}
-  #toastContainer{bottom:calc(160px + env(safe-area-inset-bottom,0));right:15px;left:15px;max-width:none;}
+  .bp-ctrl-btn{width:40px;height:40px;font-size:.95rem;}
+  .bp-play-btn{width:52px;height:52px;font-size:1.15rem;}
+  .bp-volume{flex:1;min-width:90px;max-width:150px;}
+  .bp-volume i{font-size:20px;}
+  .bp-volume input[type="range"]{height:10px;}
+  #toastContainer{bottom:calc(180px + env(safe-area-inset-bottom, 20px));right:15px;left:15px;max-width:none;}
   .profile-header{flex-direction:column;text-align:center;}
   .achievements-grid{grid-template-columns:repeat(2,1fr);}
   .admin-table{font-size:11px;}
   .admin-input{width:50px;}
+}
+@media (max-width:400px){
+  .bp-ctrl-btn{width:36px;height:36px;font-size:.85rem;}
+  .bp-play-btn{width:48px;height:48px;font-size:1.05rem;}
+  .bp-volume{min-width:70px;max-width:120px;}
 }
 </style>
 </head>
@@ -678,6 +692,7 @@ let audioCtx, audioSource, gainNode, eqFilters=[]; let currentVolume = 0.15; let
 let sleepTimerEnd = null; let sleepInterval = null; let leaderboardUnsubscribe = null; let adminUsersCache = {};
 
 const EQ_PRESETS = { flat:[0,0,0],bass:[10,0,-2],vocal:[-3,5,2],rock:[5,-1,6],club:[6,2,4],pop:[-2,4,2] };
+let currentEqPreset = 'flat';
 
 try {
   const t = localStorage.getItem('hato_theme');
@@ -694,6 +709,19 @@ try {
   }
   const savedMute = localStorage.getItem('hato_muted');
   if (savedMute === 'true') isMuted = true;
+  // Восстанавливаем настройки эквалайзера
+  const savedEqLow = localStorage.getItem('hato_eq_low');
+  const savedEqMid = localStorage.getItem('hato_eq_mid');
+  const savedEqHigh = localStorage.getItem('hato_eq_high');
+  const savedEqPreset = localStorage.getItem('hato_eq_preset');
+  if (savedEqPreset) currentEqPreset = savedEqPreset;
+  if (savedEqLow !== null) document.getElementById('eqLow').value = savedEqLow;
+  if (savedEqMid !== null) document.getElementById('eqMid').value = savedEqMid;
+  if (savedEqHigh !== null) document.getElementById('eqHigh').value = savedEqHigh;
+  // Применяем эквалайзер после инициализации
+  window._eqInitLow = savedEqLow !== null ? +savedEqLow : 0;
+  window._eqInitMid = savedEqMid !== null ? +savedEqMid : 0;
+  window._eqInitHigh = savedEqHigh !== null ? +savedEqHigh : 0;
 } catch(e){}
 
 function avatarHTML(p) {
@@ -1053,6 +1081,12 @@ function ensureAudio(){
     gainNode = audioCtx.createGain(); gainNode.gain.value=currentVolume;
     audioSource.connect(low); low.connect(mid); mid.connect(high); high.connect(gainNode); gainNode.connect(audioCtx.destination);
     eqFilters = [low,mid,high];
+    // Применяем сохранённые настройки эквалайзера
+    if (window._eqInitLow !== undefined) {
+      eqFilters[0].gain.value = window._eqInitLow;
+      eqFilters[1].gain.value = window._eqInitMid;
+      eqFilters[2].gain.value = window._eqInitHigh;
+    }
   } catch(e){ webAudioDisabled = true; try{ document.getElementById('inlineAudio').removeAttribute('crossorigin'); }catch(_){} }
 }
 
@@ -1292,6 +1326,11 @@ function openSettings(){
   document.getElementById('eqMid').value = localStorage.getItem('hato_eq_mid')||0;
   document.getElementById('eqHigh').value = localStorage.getItem('hato_eq_high')||0;
   updateEqLabels();
+  // Восстанавливаем активный пресет
+  const savedPreset = localStorage.getItem('hato_eq_preset') || 'flat';
+  document.querySelectorAll('.eq-preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === savedPreset);
+  });
 }
 
 function renderThemeGrid(){
@@ -1318,6 +1357,9 @@ document.querySelectorAll('.eq-preset-btn').forEach(btn=>{
     document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
     const p = EQ_PRESETS[btn.dataset.preset]; if(!p) return;
     document.getElementById('eqLow').value = p[0]; document.getElementById('eqMid').value = p[1]; document.getElementById('eqHigh').value = p[2]; applyEq(p[0],p[1],p[2]);
+    // Сохраняем выбранный пресет
+    currentEqPreset = btn.dataset.preset;
+    try { localStorage.setItem('hato_eq_preset', currentEqPreset); } catch(e){}
   });
 });
 
@@ -1454,6 +1496,29 @@ function setSleepTimer(minutes){
 // Часы удалены — больше нет обновления времени в правом нижнем углу
 
 if(userProfile){ userProfile.eqUsed = true; }
+
+// Инициализация эквалайзера при загрузке (после того как DOM готов)
+setTimeout(() => {
+  // Восстанавливаем значения слайдеров
+  const low = localStorage.getItem('hato_eq_low');
+  const mid = localStorage.getItem('hato_eq_mid');
+  const high = localStorage.getItem('hato_eq_high');
+  if (low !== null) document.getElementById('eqLow').value = low;
+  if (mid !== null) document.getElementById('eqMid').value = mid;
+  if (high !== null) document.getElementById('eqHigh').value = high;
+  updateEqLabels();
+  // Восстанавливаем активный пресет
+  const savedPreset = localStorage.getItem('hato_eq_preset') || 'flat';
+  document.querySelectorAll('.eq-preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === savedPreset);
+  });
+  // Применяем эквалайзер, если аудио-контекст уже создан
+  if (eqFilters.length === 3) {
+    eqFilters[0].gain.value = +document.getElementById('eqLow').value;
+    eqFilters[1].gain.value = +document.getElementById('eqMid').value;
+    eqFilters[2].gain.value = +document.getElementById('eqHigh').value;
+  }
+}, 200);
 
 function initThemeGrid(){ if(!document.getElementById('themeGrid').children.length) renderThemeGrid(); }
 setTimeout(initThemeGrid, 100);
