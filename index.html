@@ -483,7 +483,7 @@ onAuthStateChanged(auth, (user) => {
 // Или в Firebase Console → Realtime Database → players/{ваш-uid}
 // добавьте поле "role": "admin".
 // ═══════════════════════════════════════════════════════════
-const ADMIN_EMAILS = ['admin@example.com'];
+const ADMIN_EMAILS = ['evildenzlo@gmail.com'];
 
 const LOGO_TEMPLATE = 'https://cdn.radiorecord.ru/stations/{slug}/256.png';
 const NON_RR = ['novoe_radio','dfm','europa_plus','retro_fm','radio_dacha','radio_shanson','russkoe_radio'];
@@ -959,109 +959,4 @@ document.querySelectorAll('.eq-preset-btn').forEach(btn=>{ btn.addEventListener(
 ['eqLow','eqMid','eqHigh'].forEach(id=>{ document.getElementById(id).addEventListener('input', ()=>{ ensureAudio(); applyEQ(+document.getElementById('eqLow').value, +document.getElementById('eqMid').value, +document.getElementById('eqHigh').value, true); document.querySelectorAll('.eq-preset-btn').forEach(b=>b.classList.remove('active')); }); });
 
 function applyEQ(lo,mid,hi,fromUser){
-  if(!eqFilters.length) return; eqFilters[0].gain.value = lo; eqFilters[1].gain.value = mid; eqFilters[2].gain.value = hi;
-  document.getElementById('eqLowVal').textContent = lo+' dB'; document.getElementById('eqMidVal').textContent = mid+' dB'; document.getElementById('eqHighVal').textContent = hi+' dB';
-  if(fromUser && currentUser && userProfile){ userProfile.eqUsed = true; userProfile.eqPresetsUsed = userProfile.eqPresetsUsed||[]; checkAchievements(); doSync(); }
-}
-
-function updateSleepMenu(){ document.getElementById('sleepMenu').innerHTML = '<div onclick="setSleep(0,event)">Выкл</div><div onclick="setSleep(15,event)">15 мин</div><div onclick="setSleep(30,event)">30 мин</div><div onclick="setSleep(45,event)">45 мин</div><div onclick="setSleep(60,event)">60 мин</div>'; }
-
-function setSleep(minutes, ev){
-  if(ev) ev.stopPropagation(); if(sleepInterval) clearInterval(sleepInterval); sleepTimerEnd = null;
-  if(minutes>0){
-    sleepTimerEnd = Date.now() + minutes*60000;
-    if(currentUser && userProfile){ userProfile.sleepUsed = true; userProfile.sleepCount = (userProfile.sleepCount||0)+1; checkAchievements(); doSync(); }
-    sleepInterval = setInterval(()=>{ if(!sleepTimerEnd) return; const rem = sleepTimerEnd - Date.now(); if(rem<=0){ document.getElementById('inlineAudio').pause(); clearInterval(sleepInterval); sleepTimerEnd = null; updateSleepUI(); return; } updateSleepUI(); }, 1000);
-  }
-  updateSleepUI(); document.getElementById('sleepMenu').classList.remove('active');
-}
-
-function updateSleepUI(){ const btn = document.getElementById('sleepBtn'); if(sleepTimerEnd){ const rem = Math.max(0, Math.ceil((sleepTimerEnd-Date.now())/60000)); btn.innerHTML = '<i class="fas fa-moon"></i><span class="sleep-badge">'+rem+'</span>'; btn.classList.add('sleep-active'); } else { btn.innerHTML = '<i class="fas fa-moon"></i>'; btn.classList.remove('sleep-active'); } }
-
-function updateClock(){ const el = document.getElementById('liveClock'); if(!el) return; const n = new Date(); el.textContent = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
-setInterval(updateClock, 1000); updateClock();
-
-function openShareModal(){ document.getElementById('shareUrlInput').value = SHARE_URL; openModal('shareModal'); if(currentUser && userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; checkAchievements(); doSync(); } }
-async function copyShareUrl(){ try { await navigator.clipboard.writeText(SHARE_URL); showToast('🔗 Скопировано'); } catch(e){ const ta = document.createElement('textarea'); ta.value=SHARE_URL; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('🔗 Скопировано'); } }
-
-function setLang(l, ev){
-  if(ev) ev.stopPropagation(); currentLang = l; try{ localStorage.setItem('hato_lang', l); }catch(e){}
-  const flags = {ru:'🇷🇺',en:'🇬🇧',hy:'🇦🇲'}; document.getElementById('langBtn').textContent = flags[l];
-  if(currentUser && userProfile){ userProfile.langsUsed = userProfile.langsUsed||[]; if(!userProfile.langsUsed.includes(l)) userProfile.langsUsed.push(l); checkAchievements(); doSync(); }
-  renderStations(); document.getElementById('langMenu').classList.remove('active');
-}
-
-document.getElementById('searchInput').addEventListener('input', e=>{ currentSearch = e.target.value; if(currentSearch.trim()){ searchedThisSession = true; checkAchievements(); } renderStations(); });
-document.getElementById('langBtn').addEventListener('click', e=>{ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('active'); });
-document.addEventListener('click', e=>{ document.getElementById('langMenu').classList.remove('active'); document.getElementById('sleepMenu').classList.remove('active'); });
-document.getElementById('authBtn').addEventListener('click', ()=>{ switchAuthTab('login'); openModal('authModal'); });
-document.getElementById('userBadge').addEventListener('click', openMyProfile);
-document.getElementById('settingsBtn').addEventListener('click', ()=>openModal('settingsModal'));
-document.getElementById('statsBtn').addEventListener('click', openStatsModal);
-document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
-document.getElementById('shareBtn').addEventListener('click', openShareModal);
-document.getElementById('adminBtn').addEventListener('click', openAdmin);
-
-// ✅ Полноэкранный режим через about:blank
-document.getElementById('fullscreenBtn').addEventListener('click', () => {
-  if (document.fullscreenElement) { document.exitFullscreen().catch(()=>{}); return; }
-  const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-  if (req) {
-    const result = req.call(el);
-    if (result && result.catch) result.catch(() => openStandaloneWindow());
-  } else {
-    openStandaloneWindow();
-  }
-});
-
-function openStandaloneWindow() {
-  const win = window.open('about:blank', '_blank');
-  if (!win) { showToast('⚠️ Разрешите всплывающие окна'); return; }
-  if (activeStationId) { try { localStorage.setItem('hato_standalone_station', activeStationId); } catch(e) {} }
-  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-  win.document.open(); win.document.write(html); win.document.close();
-  setTimeout(() => { try { const r = win.document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(()=>{}); } catch(e) {} }, 800);
-}
-
-// Инициализация standalone
-if (window.opener) {
-  document.body.classList.add('standalone-mode');
-  setTimeout(() => {
-    try {
-      const sid = localStorage.getItem('hato_standalone_station');
-      if (!sid) return;
-      const st = STATIONS.find(s => s.id === sid);
-      if (!st) return;
-      activeStationId = st.id;
-      document.querySelectorAll('.card').forEach(card => { card.classList.toggle('active', card.dataset.id === st.id); });
-      document.getElementById('bpStationName').textContent = st[currentLang] || st.id;
-      document.getElementById('bottomPlayer').classList.remove('hidden');
-      ensureAudio();
-      document.getElementById('inlineAudio').src = st.stream;
-      if (gainNode && audioCtx) { gainNode.gain.setValueAtTime(isMuted ? 0 : currentVolume, audioCtx.currentTime); }
-      else { document.getElementById('inlineAudio').volume = isMuted ? 0 : currentVolume; }
-      document.getElementById('inlineAudio').play().catch(() => {});
-    } catch(e) {}
-  }, 500);
-}
-
-document.getElementById('bpPlayBtn').addEventListener('click', ()=>{ ensureAudio(); const a = document.getElementById('inlineAudio'); if(a.paused) a.play().catch(()=>{}); else a.pause(); });
-document.getElementById('bpPrevBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); selectStation(STATIONS[idx===-1?0:(idx-1+STATIONS.length)%STATIONS.length]); });
-document.getElementById('bpNextBtn').addEventListener('click', ()=>{ const idx = STATIONS.findIndex(s=>s.id===activeStationId); selectStation(STATIONS[idx===-1?0:(idx+1)%STATIONS.length]); });
-document.getElementById('sleepBtn').addEventListener('click', e=>{ e.stopPropagation(); document.getElementById('sleepMenu').classList.toggle('active'); });
-document.getElementById('bpVolumeSlider').addEventListener('input', e=>{ ensureAudio(); setVolume(Math.pow(e.target.value/100, 3)); });
-document.getElementById('bpMute').addEventListener('click', ()=>{ isMuted = !isMuted; setVolume(currentVolume); document.getElementById('bpMute').className = isMuted?'fas fa-volume-mute':'fas fa-volume-down'; });
-
-document.getElementById('inlineAudio').addEventListener('play', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-pause"></i>'; document.getElementById('bpStationLabel').classList.add('playing'); });
-document.getElementById('inlineAudio').addEventListener('pause', ()=>{ document.getElementById('bpPlayBtn').innerHTML = '<i class="fas fa-play"></i>'; document.getElementById('bpStationLabel').classList.remove('playing'); });
-document.querySelectorAll('.settings-modal').forEach(m=>{ m.addEventListener('click', e=>{ if(e.target === m) m.classList.remove('active'); }); });
-if('mediaSession' in navigator){ navigator.mediaSession.setActionHandler('play', ()=>document.getElementById('inlineAudio').play().catch(()=>{})); navigator.mediaSession.setActionHandler('pause', ()=>document.getElementById('inlineAudio').pause()); navigator.mediaSession.setActionHandler('previoustrack', ()=>document.getElementById('bpPrevBtn').click()); navigator.mediaSession.setActionHandler('nexttrack', ()=>document.getElementById('bpNextBtn').click()); }
-
-renderThemeGrid(); renderStations(); updateSleepMenu(); updateSleepUI(); switchAuthTab('login');
-document.getElementById('langBtn').textContent = {ru:'🇷🇺',en:'🇬🇧',hy:'🇦🇲'}[currentLang]||'🇷🇺';
-console.log('🎵 HatoRadio загружен');
-setInterval(()=>{ checkAchievements(); }, 15000);
-</script>
-</body>
-</html>
+  if(!eqFilters
