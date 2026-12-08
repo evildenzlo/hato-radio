@@ -235,7 +235,7 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .loading{padding:30px;text-align:center;color:var(--text-muted);font-style:italic;}
 
 @media (max-width:768px){
-  body{padding:15px 15px 300px 15px;font-size:15px;}
+  body{padding:15px 15px 320px 15px;font-size:15px;}
   header{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:15px;margin-bottom:15px;}
   .logo{justify-content:center;font-size:26px;gap:10px;}
   .logo svg{width:32px;height:32px;}
@@ -710,18 +710,8 @@ try {
   const savedMute = localStorage.getItem('hato_muted');
   if (savedMute === 'true') isMuted = true;
   // Восстанавливаем настройки эквалайзера
-  const savedEqLow = localStorage.getItem('hato_eq_low');
-  const savedEqMid = localStorage.getItem('hato_eq_mid');
-  const savedEqHigh = localStorage.getItem('hato_eq_high');
   const savedEqPreset = localStorage.getItem('hato_eq_preset');
   if (savedEqPreset) currentEqPreset = savedEqPreset;
-  if (savedEqLow !== null) document.getElementById('eqLow').value = savedEqLow;
-  if (savedEqMid !== null) document.getElementById('eqMid').value = savedEqMid;
-  if (savedEqHigh !== null) document.getElementById('eqHigh').value = savedEqHigh;
-  // Применяем эквалайзер после инициализации
-  window._eqInitLow = savedEqLow !== null ? +savedEqLow : 0;
-  window._eqInitMid = savedEqMid !== null ? +savedEqMid : 0;
-  window._eqInitHigh = savedEqHigh !== null ? +savedEqHigh : 0;
 } catch(e){}
 
 function avatarHTML(p) {
@@ -1082,11 +1072,12 @@ function ensureAudio(){
     audioSource.connect(low); low.connect(mid); mid.connect(high); high.connect(gainNode); gainNode.connect(audioCtx.destination);
     eqFilters = [low,mid,high];
     // Применяем сохранённые настройки эквалайзера
-    if (window._eqInitLow !== undefined) {
-      eqFilters[0].gain.value = window._eqInitLow;
-      eqFilters[1].gain.value = window._eqInitMid;
-      eqFilters[2].gain.value = window._eqInitHigh;
-    }
+    const savedLow = localStorage.getItem('hato_eq_low');
+    const savedMid = localStorage.getItem('hato_eq_mid');
+    const savedHigh = localStorage.getItem('hato_eq_high');
+    if (savedLow !== null) eqFilters[0].gain.value = +savedLow;
+    if (savedMid !== null) eqFilters[1].gain.value = +savedMid;
+    if (savedHigh !== null) eqFilters[2].gain.value = +savedHigh;
   } catch(e){ webAudioDisabled = true; try{ document.getElementById('inlineAudio').removeAttribute('crossorigin'); }catch(_){} }
 }
 
@@ -1322,9 +1313,13 @@ async function adminDeleteUser(uid){
 
 function openSettings(){
   openModal('settingsModal'); renderThemeGrid();
-  document.getElementById('eqLow').value = localStorage.getItem('hato_eq_low')||0;
-  document.getElementById('eqMid').value = localStorage.getItem('hato_eq_mid')||0;
-  document.getElementById('eqHigh').value = localStorage.getItem('hato_eq_high')||0;
+  // Восстанавливаем значения слайдеров из localStorage
+  const low = localStorage.getItem('hato_eq_low');
+  const mid = localStorage.getItem('hato_eq_mid');
+  const high = localStorage.getItem('hato_eq_high');
+  document.getElementById('eqLow').value = low !== null ? low : 0;
+  document.getElementById('eqMid').value = mid !== null ? mid : 0;
+  document.getElementById('eqHigh').value = high !== null ? high : 0;
   updateEqLabels();
   // Восстанавливаем активный пресет
   const savedPreset = localStorage.getItem('hato_eq_preset') || 'flat';
@@ -1388,16 +1383,34 @@ function updateEqLabels(){
   el.addEventListener('input', ()=>{ applyEq(+document.getElementById('eqLow').value, +document.getElementById('eqMid').value, +document.getElementById('eqHigh').value); });
 });
 
-function openShareModal(){
-  openModal('shareModal');
-  document.getElementById('shareUrlInput').value = SHARE_URL;
+// --- Кнопка "Поделиться" — сразу копирует ссылку в буфер обмена ---
+function copyShareUrl(){
+  const url = SHARE_URL;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('📋 Ссылка скопирована');
+    }).catch(() => {
+      // Fallback для старых браузеров
+      fallbackCopy(url);
+    });
+  } else {
+    fallbackCopy(url);
+  }
+  // Учитываем достижение "Поделиться"
   if(userProfile){ userProfile.hasShared = true; userProfile.shareCount = (userProfile.shareCount||0)+1; doSync(); checkAchievements(); }
   else { let sc = parseInt(localStorage.getItem('hato_share_count')||'0'); localStorage.setItem('hato_share_count', sc+1); }
 }
 
-function copyShareUrl(){
-  const input = document.getElementById('shareUrlInput'); input.select(); input.setSelectionRange(0, 99999);
-  try { navigator.clipboard.writeText(input.value); showToast('📋 Скопировано'); } catch(e){ showToast('❌ Не удалось'); }
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('📋 Ссылка скопирована'); }
+  catch(e) { showToast('❌ Не удалось скопировать'); }
+  document.body.removeChild(ta);
 }
 
 function openStats(){
@@ -1419,7 +1432,7 @@ document.getElementById('settingsBtn').addEventListener('click', openSettings);
 document.getElementById('leaderboardBtn').addEventListener('click', openLeaderboard);
 document.getElementById('statsBtn').addEventListener('click', openStats);
 document.getElementById('adminBtn').addEventListener('click', openAdmin);
-document.getElementById('shareBtn').addEventListener('click', openShareModal);
+document.getElementById('shareBtn').addEventListener('click', copyShareUrl);
 
 document.getElementById('langBtn').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('langMenu').classList.toggle('active'); });
 document.addEventListener('click', (e)=>{ if(!e.target.closest('.lang-wrap')) document.getElementById('langMenu').classList.remove('active'); });
@@ -1496,29 +1509,6 @@ function setSleepTimer(minutes){
 // Часы удалены — больше нет обновления времени в правом нижнем углу
 
 if(userProfile){ userProfile.eqUsed = true; }
-
-// Инициализация эквалайзера при загрузке (после того как DOM готов)
-setTimeout(() => {
-  // Восстанавливаем значения слайдеров
-  const low = localStorage.getItem('hato_eq_low');
-  const mid = localStorage.getItem('hato_eq_mid');
-  const high = localStorage.getItem('hato_eq_high');
-  if (low !== null) document.getElementById('eqLow').value = low;
-  if (mid !== null) document.getElementById('eqMid').value = mid;
-  if (high !== null) document.getElementById('eqHigh').value = high;
-  updateEqLabels();
-  // Восстанавливаем активный пресет
-  const savedPreset = localStorage.getItem('hato_eq_preset') || 'flat';
-  document.querySelectorAll('.eq-preset-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.preset === savedPreset);
-  });
-  // Применяем эквалайзер, если аудио-контекст уже создан
-  if (eqFilters.length === 3) {
-    eqFilters[0].gain.value = +document.getElementById('eqLow').value;
-    eqFilters[1].gain.value = +document.getElementById('eqMid').value;
-    eqFilters[2].gain.value = +document.getElementById('eqHigh').value;
-  }
-}, 200);
 
 function initThemeGrid(){ if(!document.getElementById('themeGrid').children.length) renderThemeGrid(); }
 setTimeout(initThemeGrid, 100);
