@@ -592,6 +592,7 @@ var LOGIN_DOMAIN='@hatoradio.local';
 var LOGO_TEMPLATE='https://cdn.radiorecord.ru/stations/{slug}/256.png';
 var NON_RR=['novoe_radio','dfm','europa_plus','retro_fm','radio_dacha','radio_shanson','russkoe_radio'];
 var SHARE_URL='https://sites.google.com/view/kamal-r/радио';
+var BOOKMARK_URL='https://sites.google.com/view/kamal-r/радио';
 
 var AVATAR_EMOJIS=['🦊','🐱','👿','🐺','🐻','🐼','🐨','🐯','🦁','🐮','🐜','💋','🐵','👼','♾️','🦅','🦉','🦄','🐝','🦋','🐢','🐍','🦀','💤','🐬','🐳','🦈','🐊','🦒','🐘','🦘','🐎','🦝','🐕','🐈','🦔','🎵','🎶','🎧','🎤','🎸','🎹','🥁','🎺','🎷','🎻','📻','🎮','🎯','🎲','🎨','🎭','💯','🔥','⚡','💎','👑','🏆','🥇','🥈','🥉','🎪','💀','👽','👾','🤖','🎃','😎','🤩','🦸','🧙','🧚','🧛'];
 
@@ -849,7 +850,7 @@ pageBookmarked=localStorage.getItem('hato_page_bookmarked')==='true';
 }catch(e){}
 
 function getPageUrl(){
-return /^https?:/i.test(location.href)?location.href:SHARE_URL;
+return BOOKMARK_URL;
 }
 
 function isMacLike(){
@@ -880,8 +881,8 @@ document.getElementById('bmDesktop').style.display=mobile?'none':'block';
 document.getElementById('bmMobile').style.display=mobile?'block':'none';
 document.getElementById('bmKeyMod').textContent=isMacLike()?'⌘':'Ctrl';
 document.getElementById('bmDesktopNote').textContent=isMacLike()
-?'Нажми ⌘ + D — Safari или Chrome откроет окно закладки. Выбери папку и подтверди.'
-:'Нажми Ctrl + D — браузер откроет окно закладки. Выбери папку и нажми «Готово».';
+?'Нажми ⌘ + D — Safari или Chrome откроет окно закладки. Проверь, что адрес совпадает с ссылкой выше, выбери папку и подтверди.'
+:'Нажми Ctrl + D — браузер откроет окно закладки. Проверь, что адрес совпадает с ссылкой выше, выбери папку и нажми «Готово».';
 document.getElementById('bmSub').textContent=pageBookmarked
 ?'Закладка отмечена как сохранённая. Ниже — способ добавить её повторно или на другом устройстве.'
 :'Сохрани страницу в закладки браузера — и радио всегда будет в одном клике.';
