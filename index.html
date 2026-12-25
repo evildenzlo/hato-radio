@@ -98,99 +98,17 @@ header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px
 .tab-btn:hover{border-color:var(--accent);color:var(--accent)}
 .tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .theme-monochrome .tab-btn.active{color:#000}
-
-/* === ОБНОВЛЁННЫЕ СТИЛИ КАРТОЧЕК И ЛОГОТИПОВ === */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:15px;max-width:1400px;margin:0 auto}
-.card{
-    background: linear-gradient(145deg, var(--panel-bg), var(--panel-hover));
-    border-radius: var(--card-radius);
-    padding: 20px 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 2px solid var(--panel-border);
-    aspect-ratio: 1/1;
-    text-align: center;
-    position: relative;
-    box-shadow: var(--glow);
-    backdrop-filter: blur(10px);
-    overflow: hidden;
-}
-.card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(135deg, rgba(88,166,255,0.05), rgba(188,140,255,0.05));
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
-}
-.card:hover {
-    border-color: var(--gold);
-    transform: translateY(-6px);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3), var(--glow);
-}
-.card:hover::before { opacity: 1; }
-.card.active {
-    background: var(--panel-hover);
-    border-color: var(--accent);
-    box-shadow: 0 0 20px var(--accent);
-}
-.card-icon-wrap {
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 12px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #21262d, #30363d);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
-    border: 2px solid rgba(255,255,255,0.05);
-    position: relative;
-    z-index: 1;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.card.active .card-icon-wrap {
-    transform: scale(1.1);
-    border-color: var(--accent);
-    box-shadow: 0 0 15px var(--accent);
-}
-.card-icon-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 6px;
-    transition: transform 0.3s;
-}
-.card:hover .card-icon-wrap img {
-    transform: scale(1.1);
-}
-.card-icon-wrap .emoji {
-    font-size: 40px;
-    line-height: 1;
-}
-.name {
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--text-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    pointer-events: none;
-    font-family: var(--font-body);
-    position: relative;
-    z-index: 1;
-}
-.card.active .name { color: var(--text-main); }
-/* ========================================== */
-
+.card{background:var(--panel-bg);border-radius:var(--card-radius);padding:20px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s;border:2px solid var(--panel-border);aspect-ratio:1/1;text-align:center;position:relative;box-shadow:var(--glow);backdrop-filter:blur(10px)}
+.card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.card.active{background:var(--panel-hover);border-color:var(--accent);box-shadow:0 0 15px var(--accent)}
+.card-icon-wrap{font-size:36px;margin-bottom:15px;transition:.2s;pointer-events:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;position:relative}
+.card-icon-wrap img{width:52px;height:52px;object-fit:contain;border-radius:10px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.card-icon-wrap .emoji{font-size:36px;line-height:1}
+.card-icon-wrap iconify-icon{width:52px;height:52px;font-size:52px;line-height:1}
+.card.active .card-icon-wrap{transform:scale(1.1)}
+.name{font-size:15px;font-weight:600;line-height:1.3;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none;font-family:var(--font-body)}
+.card.active .name{color:var(--text-main)}
 .empty-message{grid-column:1/-1;text-align:center;color:var(--text-muted);padding:40px;font-size:18px;font-style:italic}
 .fav-btn{position:absolute;top:8px;left:8px;background:none;border:none;font-size:18px;cursor:pointer;opacity:.5;transition:.2s;padding:4px;z-index:10;line-height:1}
 .card:hover .fav-btn{opacity:1}
@@ -465,8 +383,6 @@ mark.hl{background:linear-gradient(180deg,transparent 52%,rgba(251,191,36,.5) 52
 .bm-done{margin-top:14px;width:100%;padding:13px;border-radius:var(--card-radius);cursor:pointer;font-family:var(--font-body);font-size:15px;font-weight:700;color:#1a1206;background:linear-gradient(135deg,#ffe9a8,var(--gold) 55%,var(--accent));border:2px solid var(--gold);box-shadow:0 0 18px rgba(251,191,36,.3);transition:.2s;display:flex;align-items:center;justify-content:center;gap:9px}
 .bm-done:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(251,191,36,.45)}
 .bm-installed{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;padding:13px;border-radius:var(--card-radius);border:2px solid #2ecc71;background:rgba(46,204,113,.10);color:#2ecc71;font-weight:700;font-size:14px}
-
-/* === АДАПТИВНОСТЬ ДЛЯ НОВЫХ ЛОГОТИПОВ === */
 @media (max-width:900px){
 .au-card{grid-template-columns:auto auto 1fr}
 .au-actions{grid-column:1/-1;max-width:none;justify-content:flex-start;padding-top:4px;border-top:1px dashed var(--panel-border);margin-top:2px}
@@ -484,12 +400,12 @@ header{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:15px;ma
 .user-role{max-width:80px;font-size:8px}
 .nav-tabs{gap:8px;margin-bottom:15px}
 .tab-btn{flex:1;padding:8px 12px;font-size:13px;text-align:center}
-.grid{grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
 .card{padding:15px 8px}
-.card-icon-wrap{width:56px;height:56px;margin-bottom:10px;border-radius:12px}
-.card-icon-wrap img{width:56px;height:56px;padding:4px}
-.card-icon-wrap .emoji{font-size:28px}
-.card-icon-wrap iconify-icon{width:56px;height:56px;font-size:56px}
+.card-icon-wrap{width:42px;height:42px;margin-bottom:10px}
+.card-icon-wrap img{width:42px;height:42px}
+.card-icon-wrap .emoji{font-size:30px}
+.card-icon-wrap iconify-icon{width:42px;height:42px;font-size:42px}
 .name{font-size:13px}
 .bottom-player{flex-wrap:wrap;padding:10px 12px 18px 12px;gap:8px;justify-content:center;padding-bottom:calc(18px + env(safe-area-inset-bottom,20px))}
 .bp-info{flex:1 1 100%;text-align:center}
@@ -595,7 +511,6 @@ header{flex-direction:column;align-items:stretch;gap:12px;padding-bottom:15px;ma
   <audio id="inlineAudio" preload="none" crossorigin="anonymous"></audio>
 </div>
 
-<!-- Модальные окна (сокращены для экономии места, они идентичны оригиналу) -->
 <div class="settings-modal" id="confirmModal">
   <div class="settings-content confirm-box">
     <span class="ci" id="confirmIcon">⚠️</span>
@@ -940,6 +855,7 @@ abyss:["Бездна","Глубокий синий"],obsidian:["Обсидиан
 slate:["Сланец","Тёмный серо-синий"],noir:["Нуар","Тёплый тёмный"]
 };
 
+/* === НАБОРЫ ИКОНОК === */
 var ICON_SETS=[
 {id:'default',name:'Стандарт',desc:'Логотипы станций'},
 {id:'twemoji',name:'Twemoji',desc:'Эмодзи Twitter'},
@@ -948,6 +864,7 @@ var ICON_SETS=[
 {id:'fa6-solid',name:'Font Awesome Solid',desc:'Жирные иконки Font Awesome'}
 ];
 
+/* === КАРТА ЭМОДЗИ → ИМЯ ИКОНКИ (для эмодзи-наборов) === */
 var EMOJI_TO_ICON={
 '🎵':'musical-note','🎶':'musical-notes','🎼':'musical-score','🎧':'headphone','🎤':'microphone',
 '🎸':'guitar','🎹':'musical-keyboard','🥁':'drum','🎺':'trumpet','🎷':'saxophone','🎻':'violin',
@@ -1004,6 +921,7 @@ var EMOJI_TO_ICON={
 '🦗':'cricket','🪱':'worm','🦖':'t-rex','🦕':'sauropod','🐌':'snail'
 };
 
+/* === КАРТА СТАНЦИЯ → FA-ИКОНКА (без соседних дублей) === */
 var FA_STATION_ICON={
 rr_main:'music',rus:'flag',naft:'tape',russianhits:'fire',russiangold:'trophy',
 rv:'hands',deti:'fan',novoe_radio:'radio',dfm:'headphones',europa_plus:'globe',
@@ -1318,6 +1236,7 @@ if(h>0)return h+'ч '+m+'м';
 return m+'м '+(sec%60)+'с';
 }
 
+/* === ИКОНКИ СТАНЦИЙ === */
 var iconifyFallbackTimer=null;
 
 function getIconSpec(station,set){
