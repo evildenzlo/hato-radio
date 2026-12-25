@@ -6,7 +6,7 @@
 <title>HatoRadio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@500;600&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&family=Inter:wght@400;600;800&family=Press+Start+2P&family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:wght@500;600&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&family=Inter:wght@400;600;800&family=Press+Start+2P&family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@600;700&family=UnifrakturMaguntia&family=MedievalSharp&family=Pirata+One&family=Fascinate&family=Bungee&family=Monoton&family=Audiowide&family=Rye&family=Rubik+Glitch&family=Italianno&family=Great+Vibes&family=Special+Elite&family=Cutive+Mono&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
@@ -39,6 +39,54 @@
 .theme-crimson{--bg-main:#150303;--bg-pattern:radial-gradient(circle at 30% 40%,rgba(220,38,38,.15),transparent 50%),radial-gradient(circle at 70% 80%,rgba(120,20,20,.12),transparent 50%);--panel-bg:#1f0808;--panel-hover:#2d0f0f;--panel-border:#5c1a1a;--accent:#dc2626;--accent-hover:#ef4444;--text-main:#fee2e2;--text-muted:#c08888;--gold:#fbbf24;--font-title:'Cinzel',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:8px;--glow:0 0 14px rgba(220,38,38,.35)}
 .theme-slate{--bg-main:#0f1419;--bg-pattern:linear-gradient(rgba(255,140,66,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,140,66,.04) 1px,transparent 1px);--bg-pattern-size:28px 28px;--panel-bg:#1a2229;--panel-hover:#252f39;--panel-border:#3a4a5a;--accent:#ff8c42;--accent-hover:#ffa560;--text-main:#e8eef5;--text-muted:#8a9aad;--gold:#ffd166;--font-title:'Rajdhani',sans-serif;--font-body:'Inter',sans-serif;--font-mono:monospace;--card-radius:8px;--glow:0 0 12px rgba(255,140,66,.25)}
 .theme-noir{--bg-main:#0a0806;--bg-pattern:radial-gradient(circle at 50% 100%,rgba(160,128,90,.1),transparent 60%);--panel-bg:#161210;--panel-hover:#211c18;--panel-border:#2e2620;--accent:#a08060;--accent-hover:#c0a080;--text-main:#ebe0d0;--text-muted:#8a7a68;--gold:#c9a882;--font-title:'Playfair Display',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:4px;--glow:0 0 10px rgba(160,128,90,.2)}
+
+/* === 15 НОВЫХ ТЕМ === */
+.theme-medieval{--bg-main:#2d1810;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath d='M60 10 Q80 30 60 60 Q40 30 60 10 M60 60 Q80 90 60 110 Q40 90 60 60' fill='none' stroke='%238b4513' stroke-width='1.5' opacity='0.2'/%3E%3Ccircle cx='60' cy='60' r='3' fill='%23d4af37' opacity='0.3'/%3E%3C/svg%3E");--panel-bg:#3d2818;--panel-hover:#4d3828;--panel-border:#8b4513;--accent:#d4af37;--accent-hover:#ffd700;--text-main:#f5deb3;--text-muted:#deb887;--gold:#d4af37;--font-title:'UnifrakturMaguntia',cursive;--font-body:'MedievalSharp',cursive;--font-mono:'Courier New',monospace;--card-radius:8px;--glow:0 0 20px rgba(212,175,55,.4)}
+.theme-medieval .card{border:3px double var(--gold)}
+.theme-medieval .card::before{content:'';position:absolute;top:8px;left:8px;right:8px;bottom:8px;border:1px solid var(--gold);opacity:.3;pointer-events:none;border-radius:4px}
+
+.theme-cyber-neon{--bg-main:#0a0014;--bg-pattern:linear-gradient(90deg,rgba(255,0,255,.05) 1px,transparent 1px),linear-gradient(rgba(0,255,255,.05) 1px,transparent 1px);--bg-pattern-size:40px 40px;--panel-bg:#1a0028;--panel-hover:#2a003c;--panel-border:#ff00ff;--accent:#00ffff;--accent-hover:#00cccc;--text-main:#ffffff;--text-muted:#ff00ff;--gold:#ffff00;--font-title:'Bungee',cursive;--font-body:'Audiowide',cursive;--font-mono:'Roboto Mono',monospace;--card-radius:0;--glow:0 0 20px #ff00ff,0 0 40px #00ffff}
+.theme-cyber-neon .card{border:2px solid var(--panel-border);box-shadow:0 0 15px var(--panel-border),inset 0 0 20px rgba(255,0,255,.2)}
+
+.theme-gothic{--bg-main:#0a0a0a;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 0 L35 20 L30 15 L25 20 Z M30 60 L35 40 L30 45 L25 40 Z M0 30 L20 35 L15 30 L20 25 Z M60 30 L40 35 L45 30 L40 25 Z' fill='%23800020' opacity='0.15'/%3E%3C/svg%3E");--panel-bg:#1a0a0a;--panel-hover:#2a1010;--panel-border:#800020;--accent:#800020;--accent-hover:#a00030;--text-main:#e0e0e0;--text-muted:#808080;--gold:#c0c0c0;--font-title:'UnifrakturMaguntia',cursive;--font-body:'Cinzel',serif;--font-mono:'Courier New',monospace;--card-radius:0;--glow:0 0 15px rgba(128,0,32,.4)}
+.theme-gothic .card{clip-path:polygon(0 8%,100% 0,100% 92%,0 100%);border:2px solid var(--panel-border)}
+
+.theme-celtic{--bg-main:#1a2e1a;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 10 Q70 25 50 50 Q30 25 50 10 M50 50 Q70 75 50 90 Q30 75 50 50' fill='none' stroke='%23d4af37' stroke-width='2' opacity='0.25'/%3E%3C/svg%3E");--panel-bg:#2d4a2d;--panel-hover:#3d5a3d;--panel-border:#d4af37;--accent:#228b22;--accent-hover:#32cd32;--text-main:#f5f5dc;--text-muted:#d4af37;--gold:#d4af37;--font-title:'MedievalSharp',cursive;--font-body:'Cinzel',serif;--font-mono:'Courier New',monospace;--card-radius:8px;--glow:0 0 15px rgba(212,175,55,.3)}
+.theme-celtic .card{border:3px double var(--gold)}
+
+.theme-parchment{--bg-main:#f4e4c1;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23d4af37' opacity='0.05'/%3E%3C/svg%3E");--panel-bg:#e8d4a8;--panel-hover:#dcc498;--panel-border:#8b6914;--accent:#8b4513;--accent-hover:#a0522d;--text-main:#2d1810;--text-muted:#5d4830;--gold:#8b6914;--font-title:'MedievalSharp',cursive;--font-body:'Cormorant Garamond',serif;--font-mono:'Courier New',monospace;--card-radius:4px;--glow:0 4px 15px rgba(139,105,20,.3)}
+.theme-parchment .card{border:2px solid var(--gold);box-shadow:inset 0 0 20px rgba(139,69,19,.2),0 4px 10px rgba(0,0,0,.2)}
+
+.theme-grunge{--bg-main:#1a1a1a;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100' stroke='%23666' stroke-width='1' opacity='0.15'/%3E%3C/svg%3E");--panel-bg:#2d2d2d;--panel-hover:#3d3d3d;--panel-border:#666666;--accent:#ff6b35;--accent-hover:#ff8c5a;--text-main:#e0e0e0;--text-muted:#999999;--gold:#ff6b35;--font-title:'Special Elite',cursive;--font-body:'Cutive Mono',monospace;--font-mono:'Roboto Mono',monospace;--card-radius:0;--glow:0 0 15px rgba(255,107,53,.3)}
+.theme-grunge .card{border:3px dashed var(--panel-border);box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+
+.theme-nebula{--bg-main:#0a0520;--bg-pattern:radial-gradient(ellipse at 30% 40%,rgba(138,43,226,.3),transparent 50%),radial-gradient(ellipse at 70% 60%,rgba(255,20,147,.2),transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(0,191,255,.2),transparent 50%);--panel-bg:rgba(20,10,40,.85);--panel-hover:rgba(40,20,60,.9);--panel-border:rgba(138,43,226,.4);--accent:#da70d6;--accent-hover:#ee82ee;--text-main:#f0e6ff;--text-muted:#b8a0d0;--gold:#ffd700;--font-title:'Orbitron',sans-serif;--font-body:'Inter',sans-serif;--font-mono:monospace;--card-radius:16px;--glow:0 0 25px rgba(218,112,214,.3)}
+.theme-nebula .card{background:linear-gradient(135deg,rgba(138,43,226,.15),rgba(255,20,147,.1));border:1px solid var(--panel-border);backdrop-filter:blur(15px)}
+
+.theme-quasar{--bg-main:#0a0014;--bg-pattern:radial-gradient(ellipse at 50% 50%,rgba(255,215,0,.2),transparent 40%),linear-gradient(90deg,transparent 48%,rgba(255,215,0,.3) 50%,transparent 52%);--panel-bg:#1a0028;--panel-hover:#2a003c;--panel-border:#ffd700;--accent:#ffd700;--accent-hover:#ffed4a;--text-main:#ffffff;--text-muted:#ffd700;--gold:#ffd700;--font-title:'Orbitron',sans-serif;--font-body:'Rajdhani',sans-serif;--font-mono:monospace;--card-radius:12px;--glow:0 0 30px rgba(255,215,0,.4)}
+.theme-quasar .card{border:2px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,.3),inset 0 0 20px rgba(255,215,0,.1)}
+
+.theme-solar-eclipse{--bg-main:#000000;--bg-pattern:radial-gradient(circle at 50% 50%,#000 20%,#ff6b00 25%,#ff8c00 30%,#000 35%);--panel-bg:#1a1a1a;--panel-hover:#2a2a2a;--panel-border:#ff6b00;--accent:#ff8c00;--accent-hover:#ffa500;--text-main:#ffffff;--text-muted:#ff8c00;--gold:#ffd700;--font-title:'Orbitron',sans-serif;--font-body:'Inter',sans-serif;--font-mono:monospace;--card-radius:12px;--glow:0 0 30px rgba(255,140,0,.5)}
+.theme-solar-eclipse .card{border:2px solid var(--accent);box-shadow:0 0 30px var(--accent),inset 0 0 20px rgba(0,0,0,.8)}
+
+.theme-meteor{--bg-main:#0a0a1f;--bg-pattern:repeating-linear-gradient(135deg,transparent 0,transparent 40px,rgba(255,255,255,.1) 40px,rgba(255,255,255,.1) 41px,transparent 41px,transparent 80px);--panel-bg:#1a1a2e;--panel-hover:#2a2a3e;--panel-border:#ffd700;--accent:#ffd700;--accent-hover:#ffed4a;--text-main:#ffffff;--text-muted:#b0b0d0;--gold:#ffd700;--font-title:'Orbitron',sans-serif;--font-body:'Inter',sans-serif;--font-mono:monospace;--card-radius:12px;--glow:0 0 20px rgba(255,215,0,.3)}
+.theme-meteor .card{border:1px solid var(--panel-border);background:linear-gradient(135deg,var(--panel-bg),rgba(255,215,0,.05))}
+
+.theme-maya{--bg-main:#1a2e1a;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M10 10 L50 10 L50 50 L10 50 Z M20 20 L40 20 L40 40 L20 40 Z' fill='none' stroke='%23228b22' stroke-width='1.5' opacity='0.25'/%3E%3C/svg%3E");--panel-bg:#2d4a2d;--panel-hover:#3d5a3d;--panel-border:#228b22;--accent:#228b22;--accent-hover:#32cd32;--text-main:#f5f5dc;--text-muted:#90ee90;--gold:#d4af37;--font-title:'Cinzel',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:0;--glow:0 0 20px rgba(34,139,34,.3)}
+.theme-maya .card{border:3px double var(--accent);box-shadow:inset 0 0 20px rgba(0,0,0,.4)}
+
+.theme-polynesian{--bg-main:#0a1a2e;--bg-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M20 20 L60 20 L60 60 L20 60 Z M30 30 L50 30 L50 50 L30 50 Z' fill='none' stroke='%2300ced1' stroke-width='1.5' opacity='0.25'/%3E%3C/svg%3E");--panel-bg:#0f2a3e;--panel-hover:#1a3a4e;--panel-border:#00ced1;--accent:#00ced1;--accent-hover:#20b2aa;--text-main:#e0ffff;--text-muted:#00ced1;--gold:#ffd700;--font-title:'Playfair Display',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:12px;--glow:0 0 20px rgba(0,206,209,.3)}
+.theme-polynesian .card{border:2px solid var(--accent);box-shadow:0 0 20px rgba(0,206,209,.2),inset 0 0 20px rgba(0,206,209,.1)}
+
+.theme-melancholy{--bg-main:#0a0a1a;--bg-pattern:radial-gradient(circle at 50% 50%,rgba(70,130,180,.1),transparent 50%);--panel-bg:#1a1a2e;--panel-hover:#2a2a3e;--panel-border:#4682b4;--accent:#4682b4;--accent-hover:#5f9ea0;--text-main:#e0e0e0;--text-muted:#a0a0a0;--gold:#c0c0c0;--font-title:'Cormorant Garamond',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:12px;--glow:0 0 20px rgba(70,130,180,.3)}
+.theme-melancholy .card{border:1px solid var(--panel-border);background:linear-gradient(180deg,var(--panel-bg),var(--panel-hover));opacity:.95}
+
+.theme-strength{--bg-main:#1a1a1a;--bg-pattern:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0,rgba(255,255,255,.02) 10px,transparent 10px,transparent 20px);--panel-bg:#2d2d2d;--panel-hover:#3d3d3d;--panel-border:#666666;--accent:#ff6b35;--accent-hover:#ff8c5a;--text-main:#e0e0e0;--text-muted:#999999;--gold:#ff6b35;--font-title:'Inter',sans-serif;--font-body:'Inter',sans-serif;--font-mono:monospace;--card-radius:0;--glow:0 0 15px rgba(255,107,53,.3)}
+.theme-strength .card{border:4px solid var(--accent);box-shadow:inset 0 0 20px rgba(0,0,0,.5)}
+
+.theme-mystery{--bg-main:#0a0a1a;--bg-pattern:radial-gradient(circle at 50% 50%,rgba(75,0,130,.15),transparent 50%);--panel-bg:#1a1a2e;--panel-hover:#2a2a3e;--panel-border:#4b0082;--accent:#8a2be2;--accent-hover:#9370db;--text-main:#e0e0e0;--text-muted:#a0a0a0;--gold:#ffd700;--font-title:'Cinzel',serif;--font-body:'Cormorant Garamond',serif;--font-mono:monospace;--card-radius:12px;--glow:0 0 25px rgba(138,43,226,.4)}
+.theme-mystery .card{border:2px solid var(--accent);box-shadow:0 0 25px var(--accent),inset 0 0 20px rgba(138,43,226,.2)}
+
 *{margin:0;padding:0;box-sizing:border-box}
 *{scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg-main)}
 ::-webkit-scrollbar{width:10px;height:10px}
@@ -745,6 +793,8 @@ window.dispatchEvent(new CustomEvent('auth-changed',{detail:user}));
 
 var ADMIN_EMAILS=['evildenzlo@gmail.com'];
 var LOGIN_DOMAIN='@hatoradio.local';
+var LOGO_TEMPLATE='https://cdn.radiorecord.ru/stations/{slug}/256.png';
+var NON_RR=['novoe_radio','dfm','europa_plus','retro_fm','radio_dacha','radio_shanson','russkoe_radio'];
 var SHARE_URL='https://sites.google.com/view/kamal-r/радио';
 var BOOKMARK_URL='https://sites.google.com/view/kamal-r/радио';
 var LB_CACHE_KEY='hato_lb_cache_v1';
@@ -764,47 +814,64 @@ var ROLE_ORDER=['user','community','moderator','admin'];
 var AVATAR_EMOJIS=['🦊','🐱','👿','🐺','🐻','🐼','🐨','🐯','🦁','🐮','🐜','💋','🐵','👼','♾️','🦅','🦉','🦄','🐝','🦋','🐢','🐍','🦀','💤','🐬','🐳','🦈','🐊','🦒','🐘','🦘','🐎','🦝','🐕','🐈','🦔','🎵','🎶','🎧','🎤','🎸','🎹','🥁','🎺','🎷','🎻','📻','🎮','🎯','🎲','🎨','🎭','💯','🔥','⚡','💎','👑','🏆','🥇','🥈','🥉','🎪','💀','👽','👾','🤖','🎃','😎','🤩','🦸','🧙','🧚','🧛'];
 
 var THEME_DEFS=[
-{id:'theme-vintage',key:'vintage',colors:['#1f140e','#d4a373','#c0392b']},
-{id:'theme-80s',key:'80s',colors:['#1a1a1a','#ff0055','#00e5ff']},
-{id:'theme-futurism',key:'futurism',colors:['#09090b','#06b6d4','#d946ef']},
-{id:'theme-space',key:'space',colors:['#050814','#6366f1','#fbbf24']},
-{id:'theme-light',key:'light',colors:['#f1f5f9','#3b82f6','#ef4444']},
-{id:'theme-steampunk',key:'steampunk',colors:['#2b1d14','#b87333','#e65100']},
-{id:'theme-neon',key:'neon',colors:['#000','#ff00ff','#00ff00']},
-{id:'theme-nature',key:'nature',colors:['#1b2e1b','#8bc34a','#ffd54f']},
-{id:'theme-monochrome',key:'monochrome',colors:['#111','#fff','#888']},
-{id:'theme-retrowave',key:'retrowave',colors:['#0b0914','#f90c8c','#00ffff']},
-{id:'theme-aqua',key:'aqua',colors:['#01293b','#04aed9','#00e5ff']},
-{id:'theme-cyberpunk',key:'cyberpunk',colors:['#0a0e17','#ff0080','#00ffff']},
-{id:'theme-arcade',key:'arcade',colors:['#1a0b2e','#ff3366','#ffcc00']},
-{id:'theme-terminal',key:'terminal',colors:['#0c0c0c','#00ff00','#00aa00']},
-{id:'theme-volcano',key:'volcano',colors:['#1a0505','#ff4500','#ffaa00']},
-{id:'theme-forest',key:'forest',colors:['#0d1f0d','#66bb6a','#aed581']},
-{id:'theme-gold',key:'gold',colors:['#0f0f0f','#d4af37','#ffd700']},
-{id:'theme-midnight',key:'midnight',colors:['#0a1128','#5bc0be','#f4d35e']},
-{id:'theme-ember',key:'ember',colors:['#1a0a0a','#e63946','#f4a261']},
-{id:'theme-dusk',key:'dusk',colors:['#12071f','#b388ff','#ffd166']},
-{id:'theme-sand',key:'sand',colors:['#f5ebe0','#bc6c25','#dda15e']},
-{id:'theme-blush',key:'blush',colors:['#fde2e4','#e5989b','#ffb4a2']},
-{id:'theme-sky',key:'sky',colors:['#dbeafe','#3a86ff','#ffbe0b']},
-{id:'theme-abyss',key:'abyss',colors:['#050810','#00e5ff','#48a9ff']},
-{id:'theme-obsidian',key:'obsidian',colors:['#0a0a0a','#d4af37','#f0d050']},
-{id:'theme-crimson',key:'crimson',colors:['#150303','#dc2626','#fbbf24']},
-{id:'theme-slate',key:'slate',colors:['#0f1419','#ff8c42','#ffd166']},
-{id:'theme-noir',key:'noir',colors:['#0a0806','#a08060','#c9a882']}
+{id:'theme-vintage',key:'vintage',cat:'ВНТ',colors:['#1f140e','#d4a373','#c0392b']},
+{id:'theme-80s',key:'80s',cat:'80Е',colors:['#1a1a1a','#ff0055','#00e5ff']},
+{id:'theme-futurism',key:'futurism',cat:'ФУТ',colors:['#09090b','#06b6d4','#d946ef']},
+{id:'theme-space',key:'space',cat:'КСМ',colors:['#050814','#6366f1','#fbbf24']},
+{id:'theme-light',key:'light',cat:'СВТ',colors:['#f1f5f9','#3b82f6','#ef4444']},
+{id:'theme-steampunk',key:'steampunk',cat:'СТМ',colors:['#2b1d14','#b87333','#e65100']},
+{id:'theme-neon',key:'neon',cat:'НЕО',colors:['#000','#ff00ff','#00ff00']},
+{id:'theme-nature',key:'nature',cat:'ПРР',colors:['#1b2e1b','#8bc34a','#ffd54f']},
+{id:'theme-monochrome',key:'monochrome',cat:'ЧБ',colors:['#111','#fff','#888']},
+{id:'theme-retrowave',key:'retrowave',cat:'РТВ',colors:['#0b0914','#f90c8c','#00ffff']},
+{id:'theme-aqua',key:'aqua',cat:'АКВ',colors:['#01293b','#04aed9','#00e5ff']},
+{id:'theme-cyberpunk',key:'cyberpunk',cat:'КПН',colors:['#0a0e17','#ff0080','#00ffff']},
+{id:'theme-arcade',key:'arcade',cat:'АРК',colors:['#1a0b2e','#ff3366','#ffcc00']},
+{id:'theme-terminal',key:'terminal',cat:'ТРМ',colors:['#0c0c0c','#00ff00','#00aa00']},
+{id:'theme-volcano',key:'volcano',cat:'ВЛК',colors:['#1a0505','#ff4500','#ffaa00']},
+{id:'theme-forest',key:'forest',cat:'ЛЕС',colors:['#0d1f0d','#66bb6a','#aed581']},
+{id:'theme-gold',key:'gold',cat:'ЗЛО',colors:['#0f0f0f','#d4af37','#ffd700']},
+{id:'theme-midnight',key:'midnight',cat:'ПНЧ',colors:['#0a1128','#5bc0be','#f4d35e']},
+{id:'theme-ember',key:'ember',cat:'УГЛ',colors:['#1a0a0a','#e63946','#f4a261']},
+{id:'theme-dusk',key:'dusk',cat:'СМК',colors:['#12071f','#b388ff','#ffd166']},
+{id:'theme-sand',key:'sand',cat:'ПСК',colors:['#f5ebe0','#bc6c25','#dda15e']},
+{id:'theme-blush',key:'blush',cat:'РМН',colors:['#fde2e4','#e5989b','#ffb4a2']},
+{id:'theme-sky',key:'sky',cat:'НБО',colors:['#dbeafe','#3a86ff','#ffbe0b']},
+{id:'theme-abyss',key:'abyss',cat:'БЗД',colors:['#050810','#00e5ff','#48a9ff']},
+{id:'theme-obsidian',key:'obsidian',cat:'ОБС',colors:['#0a0a0a','#d4af37','#f0d050']},
+{id:'theme-crimson',key:'crimson',cat:'БГР',colors:['#150303','#dc2626','#fbbf24']},
+{id:'theme-slate',key:'slate',cat:'СЛЦ',colors:['#0f1419','#ff8c42','#ffd166']},
+{id:'theme-noir',key:'noir',cat:'НУР',colors:['#0a0806','#a08060','#c9a882']},
+{id:'theme-medieval',key:'medieval',cat:'СВД',colors:['#2d1810','#d4af37','#d4af37']},
+{id:'theme-cyber-neon',key:'cyber-neon',cat:'КНН',colors:['#0a0014','#ff00ff','#00ffff']},
+{id:'theme-gothic',key:'gothic',cat:'ГТК',colors:['#0a0a0a','#800020','#c0c0c0']},
+{id:'theme-celtic',key:'celtic',cat:'КЛТ',colors:['#1a2e1a','#228b22','#d4af37']},
+{id:'theme-parchment',key:'parchment',cat:'ПРГ',colors:['#f4e4c1','#8b4513','#8b6914']},
+{id:'theme-grunge',key:'grunge',cat:'ГРН',colors:['#1a1a1a','#ff6b35','#ff6b35']},
+{id:'theme-nebula',key:'nebula',cat:'ТМН',colors:['#0a0520','#da70d6','#ffd700']},
+{id:'theme-quasar',key:'quasar',cat:'КВЗ',colors:['#0a0014','#ffd700','#ffd700']},
+{id:'theme-solar-eclipse',key:'solar-eclipse',cat:'ЗТМ',colors:['#000000','#ff8c00','#ffd700']},
+{id:'theme-meteor',key:'meteor',cat:'МЕТ',colors:['#0a0a1f','#ffd700','#ffd700']},
+{id:'theme-maya',key:'maya',cat:'МАЙ',colors:['#1a2e1a','#228b22','#d4af37']},
+{id:'theme-polynesian',key:'polynesian',cat:'ПЛН',colors:['#0a1a2e','#00ced1','#ffd700']},
+{id:'theme-melancholy',key:'melancholy',cat:'МЛХ',colors:['#0a0a1a','#4682b4','#c0c0c0']},
+{id:'theme-strength',key:'strength',cat:'СИЛ',colors:['#1a1a1a','#ff6b35','#ff6b35']},
+{id:'theme-mystery',key:'mystery',cat:'ТЙН',colors:['#0a0a1a','#8a2be2','#ffd700']}
 ];
 
 var THEME_NAMES={
-vintage:["Винтаж","Дерево"],"80s":["80-е","Неон"],futurism:["Футуризм","Киберпанк"],space:["Космос","Sci-Fi"],
+vintage:["Винтаж","Дерево"],"80s":["80-е","Неон"],futurism:["Футуризм","Кибер"],space:["Космос","Sci-Fi"],
 light:["Минимализм","Светлый"],steampunk:["Стимпанк","Пар"],neon:["Неон","Яркий"],nature:["Природа","Зелень"],
-monochrome:["Монохром","Ч/Б"],retrowave:["Ретро","Синтвейв"],aqua:["Аква","Океан"],cyberpunk:["Киберпанк","Неон"],
+monochrome:["Монохром","Ч/Б"],retrowave:["Ретровейв","Синт"],aqua:["Аква","Океан"],cyberpunk:["Киберпанк","Неон"],
 arcade:["Аркада","Пиксели"],terminal:["Терминал","Зелёный"],volcano:["Вулкан","Лава"],forest:["Лес","Мох"],
-gold:["Золото","Роскошь"],
-midnight:["Полночь","Глубокий синий"],ember:["Угли","Тёплый красный"],
-dusk:["Сумерки","Фиолетовый"],sand:["Песок","Бежевый"],blush:["Румянец","Нежно-розовый"],
-sky:["Небо","Голубой"],
-abyss:["Бездна","Глубокий синий"],obsidian:["Обсидиан","Золото"],crimson:["Багрянец","Тёмно-красный"],
-slate:["Сланец","Тёмный серо-синий"],noir:["Нуар","Тёплый тёмный"]
+gold:["Золото","Роскошь"],midnight:["Полночь","Синий"],ember:["Угли","Красный"],dusk:["Сумерки","Фиолет"],
+sand:["Песок","Бежевый"],blush:["Румянец","Розовый"],sky:["Небо","Голубой"],abyss:["Бездна","Глубина"],
+obsidian:["Обсидиан","Золото"],crimson:["Багрянец","Тёмный"],slate:["Сланец","Серый"],noir:["Нуар","Тёплый"],
+medieval:["Средневековье","Готика"],'cyber-neon':["Кибер-неон","Неон"],gothic:["Готика","Тьма"],
+celtic:["Кельты","Узоры"],parchment:["Пергамент","Свиток"],grunge:["Гранж","Рок"],
+nebula:["Туманность","Космос"],quasar:["Квазар","Космос"],'solar-eclipse':["Затмение","Солнце"],
+meteor:["Метеоры","Космос"],maya:["Майя","Цивил."],polynesian:["Полинезия","Океан"],
+melancholy:["Меланхолия","Грусть"],strength:["Сила","Мощь"],mystery:["Тайна","Загадка"]
 };
 
 var ICON_SETS=[
@@ -833,42 +900,7 @@ var EMOJI_TO_ICON={
 '⚙️':'gear','🪤':'mouse-trap','🧠':'brain','🏡':'house-with-garden','☁️':'cloud',
 '✨':'sparkles','➖':'heavy-minus-sign','💯':'hundred-points','🎉':'party-popper','🤘':'sign-of-the-horns',
 '🔮':'crystal-ball','🥊':'boxing-glove','🌆':'cityscape-at-dusk','👟':'running-shoe','🌀':'cyclone',
-'⏱️':'stopwatch','🐌':'snail','🧩':'puzzle-piece','🔄':'counterclockwise-arrows-button',
-'🌵':'cactus','📊':'bar-chart','🌅':'sunrise','🛋️':'couch-and-lamp','🥂':'clinking-glasses',
-'🌲':'evergreen-tree','🕊️':'dove','🧘':'person-in-lotus-position','🧚':'fairy','🧛':'vampire',
-'🦸':'superhero','🧙':'mage','🤩':'star-struck','🎃':'jack-o-lantern','😎':'smiling-face-with-sunglasses',
-'👽':'alien','👾':'alien-monster','💀':'skull','🎭':'performing-arts','🎲':'game-die','🎯':'direct-hit',
-'🎮':'video-game','🎨':'artist-palette','💝':'heart-with-ribbon','💖':'sparkling-heart','💕':'two-hearts',
-'💗':'growing-heart','💓':'beating-heart','💞':'revolving-hearts','💘':'heart-with-arrow','❤️':'red-heart',
-'🌿':'herb','🍃':'leaf-fluttering-in-wind','🌸':'cherry-blossom','🌺':'hibiscus','🌻':'sunflower',
-'🌷':'tulip','🌹':'rose','💐':'bouquet','🌙':'crescent-moon','☄️':'comet','🌠':'shooting-star',
-'🎇':'firework-sparkler','🎆':'fireworks','✨':'sparkles','💫':'dizzy','☕':'hot-beverage',
-'🍵':'teacup-without-handle','🍷':'wine-glass','🥂':'clinking-glasses','🍻':'clinking-beer-mugs',
-'🛫':'airplane-departure','🛬':'airplane-arrival','✈️':'airplane','🚁':'helicopter','🚢':'passenger-ship',
-'⛵':'sailboat','⛴️':'ferry','🚂':'steam-locomotive','🚄':'high-speed-train','🚇':'metro',
-'🚊':'tram','🚌':'bus','🚐':'minibus','🚙':'sport-utility-vehicle','🚕':'taxi','🏎️':'racing-car',
-'🏍️':'motorcycle','🚲':'bicycle','🛴':'kick-scooter','🛵':'motor-scooter',
-'🏀':'basketball','⚽':'soccer-ball','🏈':'american-football','⚾':'baseball','🎾':'tennis',
-'🏐':'volleyball','🏉':'rugby-football','🎱':'pool-8-ball','🏓':'ping-pong','🏸':'badminton',
-'🥋':'martial-arts-uniform','⛳':'flag-in-hole','🏹':'bow-and-arrow','🎣':'fishing-pole',
-'🤿':'diving-mask','🛹':'skateboard','⛸️':'ice-skate','🎿':'skis','🏂':'snowboarder',
-'🏄':'person-surfing','🏊':'person-swimming','🚴':'person-biking','💪':'flexed-biceps',
-'🤸':'person-cartwheeling','🤺':'person-fencing','🤼':'people-wrestling','🤹':'person-juggling',
-'🐶':'dog-face','🐱':'cat-face','🐭':'mouse-face','🐹':'hamster-face','🐰':'rabbit-face',
-'🦊':'fox','🐻':'bear','🐼':'panda','🐨':'koala','🐯':'tiger-face','🦁':'lion',
-'🐮':'cow-face','🐷':'pig-face','🐸':'frog','🐵':'monkey-face','🐔':'chicken',
-'🐧':'penguin','🐦':'bird','🐤':'baby-chick','🦆':'duck','🦅':'eagle','🦉':'owl',
-'🐺':'wolf','🐗':'boar','🐴':'horse-face','🦄':'unicorn','🐝':'honeybee','🐛':'bug',
-'🦋':'butterfly','🐌':'snail','🐞':'lady-beetle','🐜':'ant','🐢':'turtle','🐍':'snake',
-'🦎':'lizard','🐙':'octopus','🦑':'squid','🦐':'shrimp','🦞':'lobster','🦀':'crab',
-'🐡':'blowfish','🐠':'tropical-fish','🐟':'fish','🐬':'dolphin','🐳':'spouting-whale',
-'🐋':'whale','🦈':'shark','🐊':'crocodile','🐅':'tiger','🐆':'leopard','🦓':'zebra',
-'🦍':'gorilla','🐘':'elephant','🦛':'hippopotamus','🦏':'rhinoceros','🐪':'camel','🦒':'giraffe',
-'🦘':'kangaroo','🐄':'cow','🐎':'horse','🐖':'pig','🐑':'ewe','🐐':'goat','🐕':'dog',
-'🐈':'cat','🐓':'rooster','🦃':'turkey','🦚':'peacock','🦜':'parrot','🦢':'swan','🦩':'flamingo',
-'🐇':'rabbit','🐁':'mouse','🐀':'rat','🦔':'hedgehog','🐾':'paw-prints','🐉':'dragon',
-'🐲':'dragon-face','🐦':'bird','🐧':'penguin','🦇':'bat','🦂':'scorpion','🦟':'mosquito',
-'🦗':'cricket','🪱':'worm','🦖':'t-rex','🦕':'sauropod','🐌':'snail'
+'⏱️':'stopwatch','🐌':'snail','🧩':'puzzle-piece','🔄':'counterclockwise-arrows-button'
 };
 
 var FA_STATION_ICON={
@@ -893,15 +925,7 @@ fut:'rocket',darkside:'moon',futurerave:'eye',elect:'bolt',teo:'hand-fist',
 dub:'sliders',progr:'chart-line',synth:'city',edmhits:'radio',tecktonik:'shoe-prints',
 jungle:'leaf',hypno:'hurricane',ukgarage:'flag',mt:'stopwatch',fbass:'guitar',
 mmbt:'bug','2step':'shoe-prints',complextro:'puzzle-piece',groovetribal:'drum',rock:'guitar',
-rmx:'rotate-left','1fm_trance':'star','1fm_80s90s':'tape','1fm_partyzone90s':'compact-disc',
-'1fm_classical':'music','1fm_chillout':'spa','1fm_deephouse':'house','1fm_loveclassics':'heart',
-'1fm_bossanova':'flag','1fm_blues':'guitar','1fm_smoothjazz':'music','1fm_reggae':'tree',
-'1fm_rockclassics':'hand-back-fist','1fm_top40':'chart-bar','1fm_60s70s':'clock','1fm_70s':'music',
-'1fm_magic80':'gamepad','1fm_ibizachill':'sun','1fm_psytrance':'tree','1fm_bombaybeats':'flag',
-laut_seasalt:'water',laut_lounge:'couch',laut_bestlounge:'champagne-glasses',laut_oldiefm:'radio',
-laut_northcoast:'tree',laut_country:'tractor',smooth_jazz_florida:'tree',
-radioparadise_mellow:'dove',radioparadise_rock:'guitar',radioparadise_global:'globe',
-jazzfm_penki:'music',radioart_acousticblues:'headphones',bluesclub_laut:'fire'
+rmx:'rotate-left'
 };
 
 var ACH_NAMES={
@@ -937,7 +961,7 @@ days_7:["Неделя с радио","7 дней"],
 sleep_legend:["Легенда сна","10 таймеров"],
 share_legend:["Народный","10 шаров"],
 favorites_25:["Радио-гурман","25 избранных"],
-theme_master:["Мастер стиля","22 темы"],
+theme_master:["Мастер стиля","43 темы"],
 achievement_hunter:["Охотник","15 ачивок"],
 days_30:["Месяц с радио","30 дней"],
 all_stations:["Вселенная","Все станции"],
@@ -1091,6 +1115,14 @@ var STATIONS_RAW=[
 {slug:'bluesclub_laut',icon:'🔥',ru:'Блюз Клуб',genre:'Блюз',stream:'https://bluesclub.stream.laut.fm/bluesclub'}
 ];
 
+var EXT={novoe_radio:'newradio.ru',novoe_radio_minsk:'novoeradio.by',dfm:'dfm.ru',europa_plus:'europaplus.ru',retro_fm:'retrofm.ru',radio_shanson:'radioshanson.ru',russkoe_radio:'rusradio.ru','1fm_trance':'1.fm','1fm_80s90s':'1.fm','1fm_partyzone90s':'1.fm','1fm_classical':'1.fm','1fm_chillout':'1.fm','1fm_deephouse':'1.fm','1fm_loveclassics':'1.fm','1fm_bossanova':'1.fm','1fm_blues':'1.fm','1fm_smoothjazz':'1.fm','1fm_reggae':'1.fm','1fm_rockclassics':'1.fm','1fm_top40':'1.fm','1fm_60s70s':'1.fm','1fm_70s':'1.fm','1fm_magic80':'1.fm','1fm_ibizachill':'1.fm','1fm_psytrance':'1.fm','1fm_bombaybeats':'1.fm',laut_seasalt:'laut.fm',laut_lounge:'laut.fm',laut_bestlounge:'laut.fm',laut_oldiefm:'laut.fm',laut_northcoast:'laut.fm',laut_country:'laut.fm',smooth_jazz_florida:'live365.com',radioparadise_mellow:'radioparadise.com',radioparadise_rock:'radioparadise.com',radioparadise_global:'radioparadise.com',jazzfm_penki:'penki.lt',radioart_acousticblues:'radioart.com',bluesclub_laut:'laut.fm'};
+var RR={rr_main:'record',alltimers:'khity-vsekh-vremen',christmas:'christmas-radio',christmaschill:'christmas-chill',ukgarage:'uk-garage'};
+
+function getLogoUrl(slug){
+if(EXT[slug])return 'https://www.google.com/s2/favicons?domain='+EXT[slug]+'&sz=128';
+return 'https://www.radiorecord.ru/upload/stations_images/'+(RR[slug]||slug)+'_image600_colored_fill.png';
+}
+
 var STATIONS=STATIONS_RAW.map(function(s){
 var url=s.stream;
 if(!url){
@@ -1098,8 +1130,9 @@ var hlsSlug='record-'+s.slug;
 if(s.slug==='rr_main')hlsSlug='record-main';
 url='https://hls-01-radiorecord.hostingradio.ru/'+hlsSlug+'/playlist.m3u8';
 }
+var logo=getLogoUrl(s.slug);
 var name=s.ru||s.slug;
-return{id:s.slug,name:name,genre:s.genre||'Радио',icon:s.icon||'📻',stream:url};
+return{id:s.slug,name:name,genre:s.genre||'Радио',icon:s.icon||'📻',stream:url,logo:logo};
 });
 
 var favorites=[];
@@ -1112,7 +1145,7 @@ var isMuted=false;
 var currentTheme='theme-space';
 var currentIconSet='default';
 var currentEqPreset='flat';
-var showStationLogos=false; // ПО УМОЛЧАНИЮ ЭМОДЗИ
+var showStationLogos=false;
 var disableHoverAnimations=false;
 var EQ_PRESETS={flat:[0,0,0],bass:[6,2,0],vocal:[-2,4,2],rock:[4,2,4],club:[6,0,3],pop:[-1,3,3]};
 var audioCtx=null,audioSource=null,gainNode=null,eqFilters=[];
@@ -1210,19 +1243,10 @@ function buildStationIconHTML(station){
 if(!showStationLogos){
 return getIconOrEmojiHTML(station);
 }
-// Если включены логотипы — пытаемся загрузить
-var logoUrl=getLogoUrl(station.id);
-if(logoUrl){
-return '<div class="card-icon-wrap"><img src="'+logoUrl+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=\\\'emoji\\\'>\' + \''+station.icon+'\' + \'</span>\';"></div>';
+if(station.logo){
+return '<div class="card-icon-wrap"><img src="'+station.logo+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=\\\'emoji\\\'>\' + \''+station.icon+'\' + \'</span>\';"></div>';
 }
 return getIconOrEmojiHTML(station);
-}
-
-function getLogoUrl(slug){
-var EXT={novoe_radio:'newradio.ru',novoe_radio_minsk:'novoeradio.by',dfm:'dfm.ru',europa_plus:'europaplus.ru',retro_fm:'retrofm.ru',radio_shanson:'radioshanson.ru',russkoe_radio:'rusradio.ru'};
-var RR={rr_main:'record',alltimers:'khity-vsekh-vremen',christmas:'christmas-radio',christmaschill:'christmas-chill',ukgarage:'uk-garage'};
-if(EXT[slug])return 'https://www.google.com/s2/favicons?domain='+EXT[slug]+'&sz=128';
-return 'https://www.radiorecord.ru/upload/stations_images/'+(RR[slug]||slug)+'_image600_colored_fill.png';
 }
 
 function applyIconifyFallbacks(){
@@ -1364,6 +1388,9 @@ audio.play().catch(function(e){console.warn('play failed',e);});
 var eff=currentVolume*currentVolume;
 if(gainNode&&audioCtx){gainNode.gain.setValueAtTime(isMuted?0:eff,audioCtx.currentTime);}
 else{audio.volume=isMuted?0:eff;}
+if('mediaSession' in navigator){
+try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'HatoRadio',album:'HatoRadio',artwork:s.logo?[{src:s.logo,sizes:'256x256',type:'image/png'}]:[]});}catch(e){}
+}
 }
 
 function stopPresenceTimer(){if(myPresenceTimer){clearInterval(myPresenceTimer);myPresenceTimer=null;}}
@@ -1436,7 +1463,7 @@ var ACHIEVEMENTS=[
 {id:'all_stations',icon:'🌐',check:function(s){return(s.uniqueStations||[]).length>=STATIONS.length;}},
 {id:'stylish',icon:'🎨',check:function(s){return(s.themesUsed||[]).length>=5;}},
 {id:'theme_collector',icon:'🖌️',check:function(s){return(s.themesUsed||[]).length>=10;}},
-{id:'theme_master',icon:'🌈',check:function(s){return(s.themesUsed||[]).length>=22;}},
+{id:'theme_master',icon:'🌈',check:function(s){return(s.themesUsed||[]).length>=43;}},
 {id:'sound_engineer',icon:'🎚️',check:function(s){return s.eqUsed||false;}},
 {id:'eq_gourmet',icon:'🎛️',check:function(s){return(s.eqPresetsUsed||[]).length>=3;}},
 {id:'all_eq',icon:'🎚️',check:function(s){return(s.eqPresetsUsed||[]).length>=6;}},
@@ -1796,7 +1823,6 @@ onlineHtml='<span class="lb-status online"><span class="mini-dot"></span>в се
 onlineHtml='<span class="lb-status online"><span class="mini-dot"></span>в сети</span>';
 }
 }else{
-// ПОКАЗЫВАЕМ ПОСЛЕДНИЙ ВХОД
 var lastSeenText=formatLastSeen(p.lastSeen||p.lastUpdated||0);
 onlineHtml='<span class="lb-status"><span class="mini-dot"></span>был(а) '+escapeHtml(lastSeenText)+'</span>';
 }
@@ -1873,7 +1899,8 @@ if(!stations.length)return '<div style="text-align:center;color:var(--text-muted
 var html='<div class="fav-mini-grid">';
 stations.slice(0,30).forEach(function(s){
 html+='<div class="fav-mini" data-station="'+s.id+'">';
-html+='<span class="fav-mini-emoji">'+s.icon+'</span><span class="fav-mini-name">'+escapeHtml(s.name)+'</span></div>';
+if(s.logo)html+='<img src="'+s.logo+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'">';
+html+='<span class="fav-mini-emoji" style="'+(s.logo?'display:none;':'')+'">'+s.icon+'</span><span class="fav-mini-name">'+escapeHtml(s.name)+'</span></div>';
 });
 return html+'</div>';
 }
@@ -2486,7 +2513,7 @@ THEME_DEFS.forEach(function(td){
 var btn=document.createElement('button');
 btn.className='theme-btn'+(currentTheme===td.id?' active':'');btn.type='button';
 var names=THEME_NAMES[td.key]||['',''];
-btn.innerHTML='<div class="color-preview">'+td.colors.map(function(c){return '<span style="background:'+c+'"></span>';}).join('')+'</div><div style="font-weight:700;">'+names[0]+'</div><div style="font-size:11px;color:var(--text-muted);">'+names[1]+'</div>';
+btn.innerHTML='<div class="color-preview">'+td.colors.map(function(c){return '<span style="background:'+c+'"></span>';}).join('')+'</div><div style="font-weight:700;">'+names[0]+' <span style="font-size:10px;color:var(--text-muted);">['+td.cat+']</span></div><div style="font-size:11px;color:var(--text-muted);">'+names[1]+'</div>';
 btn.addEventListener('click',function(){setTheme(td.id);});
 grid.appendChild(btn);
 });
@@ -2995,4 +3022,3 @@ renderStations();
 </script>
 </body>
 </html>
-```
