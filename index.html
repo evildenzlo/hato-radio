@@ -625,7 +625,7 @@ mark.hl{background:linear-gradient(180deg,transparent 52%,rgba(251,191,36,.5) 52
     <div class="theme-grid" id="themeGrid"></div>
     <h3>Отображение</h3>
     <label class="chk" style="margin-bottom:12px;">
-      <input type="checkbox" id="settingShowLogos" checked> Показывать логотипы станций (вместо иконок)
+      <input type="checkbox" id="settingShowLogos"> Показывать логотипы станций (вместо эмодзи)
     </label>
     <label class="chk" style="margin-bottom:12px;">
       <input type="checkbox" id="settingDisableAnimations"> Отключить анимации при наведении
@@ -808,7 +808,7 @@ slate:["Сланец","Тёмный серо-синий"],noir:["Нуар","Тё
 };
 
 var ICON_SETS=[
-{id:'default',name:'Стандарт',desc:'Логотипы станций'},
+{id:'default',name:'Стандарт',desc:'Эмодзи по умолчанию'},
 {id:'twemoji',name:'Twemoji',desc:'Эмодзи Twitter'},
 {id:'fluent',name:'Fluent Emoji Flat',desc:'Эмодзи Microsoft'},
 {id:'noto',name:'Noto Emoji',desc:'Эмодзи Google'},
@@ -1091,15 +1091,6 @@ var STATIONS_RAW=[
 {slug:'bluesclub_laut',icon:'🔥',ru:'Блюз Клуб',genre:'Блюз',stream:'https://bluesclub.stream.laut.fm/bluesclub'}
 ];
 
-// ПРАВИЛЬНАЯ ЛОГИКА ЗАГРУЗКИ ЛОГОТИПОВ
-var EXT={novoe_radio:'newradio.ru',novoe_radio_minsk:'novoeradio.by',dfm:'dfm.ru',europa_plus:'europaplus.ru',retro_fm:'retrofm.ru',radio_shanson:'radioshanson.ru',russkoe_radio:'rusradio.ru','1fm_trance':'1.fm','1fm_80s90s':'1.fm','1fm_partyzone90s':'1.fm','1fm_classical':'1.fm','1fm_chillout':'1.fm','1fm_deephouse':'1.fm','1fm_loveclassics':'1.fm','1fm_bossanova':'1.fm','1fm_blues':'1.fm','1fm_smoothjazz':'1.fm','1fm_reggae':'1.fm','1fm_rockclassics':'1.fm','1fm_top40':'1.fm','1fm_60s70s':'1.fm','1fm_70s':'1.fm','1fm_magic80':'1.fm','1fm_ibizachill':'1.fm','1fm_psytrance':'1.fm','1fm_bombaybeats':'1.fm',laut_seasalt:'laut.fm',laut_lounge:'laut.fm',laut_bestlounge:'laut.fm',laut_oldiefm:'laut.fm',laut_northcoast:'laut.fm',laut_country:'laut.fm',smooth_jazz_florida:'live365.com',radioparadise_mellow:'radioparadise.com',radioparadise_rock:'radioparadise.com',radioparadise_global:'radioparadise.com',jazzfm_penki:'penki.lt',radioart_acousticblues:'radioart.com',bluesclub_laut:'laut.fm'};
-var RR={rr_main:'record',alltimers:'khity-vsekh-vremen',christmas:'christmas-radio',christmaschill:'christmas-chill',ukgarage:'uk-garage'};
-
-function getLogoUrl(slug){
-  if(EXT[slug])return 'https://www.google.com/s2/favicons?domain='+EXT[slug]+'&sz=128';
-  return 'https://www.radiorecord.ru/upload/stations_images/'+(RR[slug]||slug)+'_image600_colored_fill.png';
-}
-
 var STATIONS=STATIONS_RAW.map(function(s){
 var url=s.stream;
 if(!url){
@@ -1107,9 +1098,8 @@ var hlsSlug='record-'+s.slug;
 if(s.slug==='rr_main')hlsSlug='record-main';
 url='https://hls-01-radiorecord.hostingradio.ru/'+hlsSlug+'/playlist.m3u8';
 }
-var logo=getLogoUrl(s.slug);
 var name=s.ru||s.slug;
-return{id:s.slug,name:name,genre:s.genre||'Радио',icon:s.icon||'📻',stream:url,logo:logo};
+return{id:s.slug,name:name,genre:s.genre||'Радио',icon:s.icon||'📻',stream:url};
 });
 
 var favorites=[];
@@ -1122,7 +1112,7 @@ var isMuted=false;
 var currentTheme='theme-space';
 var currentIconSet='default';
 var currentEqPreset='flat';
-var showStationLogos=true;
+var showStationLogos=false; // ПО УМОЛЧАНИЮ ЭМОДЗИ
 var disableHoverAnimations=false;
 var EQ_PRESETS={flat:[0,0,0],bass:[6,2,0],vocal:[-2,4,2],rock:[4,2,4],club:[6,0,3],pop:[-1,3,3]};
 var audioCtx=null,audioSource=null,gainNode=null,eqFilters=[];
@@ -1220,10 +1210,19 @@ function buildStationIconHTML(station){
 if(!showStationLogos){
 return getIconOrEmojiHTML(station);
 }
-if(station.logo){
-return '<div class="card-icon-wrap"><img src="'+station.logo+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=\\\'emoji\\\'>\' + \''+station.icon+'\' + \'</span>\';"></div>';
+// Если включены логотипы — пытаемся загрузить
+var logoUrl=getLogoUrl(station.id);
+if(logoUrl){
+return '<div class="card-icon-wrap"><img src="'+logoUrl+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=\\\'emoji\\\'>\' + \''+station.icon+'\' + \'</span>\';"></div>';
 }
 return getIconOrEmojiHTML(station);
+}
+
+function getLogoUrl(slug){
+var EXT={novoe_radio:'newradio.ru',novoe_radio_minsk:'novoeradio.by',dfm:'dfm.ru',europa_plus:'europaplus.ru',retro_fm:'retrofm.ru',radio_shanson:'radioshanson.ru',russkoe_radio:'rusradio.ru'};
+var RR={rr_main:'record',alltimers:'khity-vsekh-vremen',christmas:'christmas-radio',christmaschill:'christmas-chill',ukgarage:'uk-garage'};
+if(EXT[slug])return 'https://www.google.com/s2/favicons?domain='+EXT[slug]+'&sz=128';
+return 'https://www.radiorecord.ru/upload/stations_images/'+(RR[slug]||slug)+'_image600_colored_fill.png';
 }
 
 function applyIconifyFallbacks(){
@@ -1365,9 +1364,6 @@ audio.play().catch(function(e){console.warn('play failed',e);});
 var eff=currentVolume*currentVolume;
 if(gainNode&&audioCtx){gainNode.gain.setValueAtTime(isMuted?0:eff,audioCtx.currentTime);}
 else{audio.volume=isMuted?0:eff;}
-if('mediaSession' in navigator){
-try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'HatoRadio',album:'HatoRadio',artwork:s.logo?[{src:s.logo,sizes:'256x256',type:'image/png'}]:[]});}catch(e){}
-}
 }
 
 function stopPresenceTimer(){if(myPresenceTimer){clearInterval(myPresenceTimer);myPresenceTimer=null;}}
@@ -1544,10 +1540,6 @@ guestStats.totalSeconds+=5;
 guestStats.perStation[activeStationId]=(guestStats.perStation[activeStationId]||0)+1;
 guestStats.perStationTime[activeStationId]=(guestStats.perStationTime[activeStationId]||0)+5;
 try{localStorage.setItem('hato_guest_stats',JSON.stringify(guestStats));}catch(e){}
-var tEl=document.getElementById('lbGuestTime');
-if(tEl)tEl.textContent=formatTime(guestStats.totalSeconds);
-var tEl2=document.getElementById('lbGuestTime2');
-if(tEl2)tEl2.textContent=formatTime(guestStats.totalSeconds);
 updateAuthCarry();
 },5000);
 
@@ -1803,6 +1795,10 @@ onlineHtml='<span class="lb-status online"><span class="mini-dot"></span>в се
 }else{
 onlineHtml='<span class="lb-status online"><span class="mini-dot"></span>в сети</span>';
 }
+}else{
+// ПОКАЗЫВАЕМ ПОСЛЕДНИЙ ВХОД
+var lastSeenText=formatLastSeen(p.lastSeen||p.lastUpdated||0);
+onlineHtml='<span class="lb-status"><span class="mini-dot"></span>был(а) '+escapeHtml(lastSeenText)+'</span>';
 }
 rows+='<div class="lb-row'+(isMe?' is-me':'')+'" data-uid="'+p.id+'"><span class="lb-rank">'+medal+'</span><div class="lb-avatar">'+avatarHTML(p)+'</div><span class="lb-name"><span class="nm">'+escapeHtml(name)+(isMe?' (ты)':'')+'</span>'+verifiedBadge(p,'sm')+'</span>'+onlineHtml+'<span class="lb-time">'+formatTime(p.totalSeconds||0)+'</span></div>';
 });
@@ -1877,8 +1873,7 @@ if(!stations.length)return '<div style="text-align:center;color:var(--text-muted
 var html='<div class="fav-mini-grid">';
 stations.slice(0,30).forEach(function(s){
 html+='<div class="fav-mini" data-station="'+s.id+'">';
-if(s.logo)html+='<img src="'+s.logo+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline\'">';
-html+='<span class="fav-mini-emoji" style="'+(s.logo?'display:none;':'')+'">'+s.icon+'</span><span class="fav-mini-name">'+escapeHtml(s.name)+'</span></div>';
+html+='<span class="fav-mini-emoji">'+s.icon+'</span><span class="fav-mini-name">'+escapeHtml(s.name)+'</span></div>';
 });
 return html+'</div>';
 }
@@ -3000,3 +2995,4 @@ renderStations();
 </script>
 </body>
 </html>
+```
